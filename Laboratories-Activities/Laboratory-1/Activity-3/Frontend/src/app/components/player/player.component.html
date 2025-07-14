@@ -1,0 +1,13 @@
+<h1>Player status sender!</h1>
+<form (ngSubmit)="sendPlayerStatusToServer()">
+    <input type="text" [(ngModel)]="name" placeholder="Player Name" name="name">
+    <br>
+    <input type="number" name="health" placeholder="Health" [(ngModel)]="health">
+    <br>
+    <input type="number" [(ngModel)]="x" placeholder="X Position" name="x">
+    <br>
+    <input type="number" [(ngModel)]="y" placeholder="Y Position" name="y">
+    <br>
+
+    <button type="submit">Enviar estado</button>
+</form>
