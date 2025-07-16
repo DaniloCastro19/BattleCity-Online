@@ -31,3 +31,12 @@ D:\Semestre VI\Programación 6\danilo-castro\BattleTanks-Capstone\BattleTanks-Ba
 D:\Semestre VI\Programación 6\danilo-castro\BattleTanks-Capstone\BattleTanks-Backend\obj\Debug\net8.0\BattleTanks-Backend.pdb
 D:\Semestre VI\Programación 6\danilo-castro\BattleTanks-Capstone\BattleTanks-Backend\obj\Debug\net8.0\BattleTanks-Backend.genruntimeconfig.cache
 D:\Semestre VI\Programación 6\danilo-castro\BattleTanks-Capstone\BattleTanks-Backend\obj\Debug\net8.0\ref\BattleTanks-Backend.dll
+D:\Semestre VI\Programación 6\danilo-castro\BattleTanks-Capstone\BattleTanks-Backend\bin\Debug\net8.0\Microsoft.Extensions.DependencyInjection.Abstractions.dll
+D:\Semestre VI\Programación 6\danilo-castro\BattleTanks-Capstone\BattleTanks-Backend\bin\Debug\net8.0\Microsoft.Extensions.Diagnostics.Abstractions.dll
+D:\Semestre VI\Programación 6\danilo-castro\BattleTanks-Capstone\BattleTanks-Backend\bin\Debug\net8.0\Microsoft.Extensions.Hosting.Abstractions.dll
+D:\Semestre VI\Programación 6\danilo-castro\BattleTanks-Capstone\BattleTanks-Backend\bin\Debug\net8.0\Microsoft.Extensions.Logging.Abstractions.dll
+D:\Semestre VI\Programación 6\danilo-castro\BattleTanks-Capstone\BattleTanks-Backend\bin\Debug\net8.0\Microsoft.Extensions.ObjectPool.dll
+D:\Semestre VI\Programación 6\danilo-castro\BattleTanks-Capstone\BattleTanks-Backend\bin\Debug\net8.0\Microsoft.Extensions.Options.dll
+D:\Semestre VI\Programación 6\danilo-castro\BattleTanks-Capstone\BattleTanks-Backend\bin\Debug\net8.0\Newtonsoft.Json.dll
+D:\Semestre VI\Programación 6\danilo-castro\BattleTanks-Capstone\BattleTanks-Backend\bin\Debug\net8.0\System.Net.WebSockets.WebSocketProtocol.dll
+D:\Semestre VI\Programación 6\danilo-castro\BattleTanks-Capstone\BattleTanks-Backend\obj\Debug\net8.0\BattleTanks-Backend.sourcelink.json
