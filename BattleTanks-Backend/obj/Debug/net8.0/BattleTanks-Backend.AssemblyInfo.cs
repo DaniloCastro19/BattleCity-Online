@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("BattleTanks-Backend")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+1e547fdf7014d69fdbd0d633e48ebf75b6bdc37c")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+75050f9e73e967fcaf4969bfe27fd592b7a61bd9")]
 [assembly: System.Reflection.AssemblyProductAttribute("BattleTanks-Backend")]
 [assembly: System.Reflection.AssemblyTitleAttribute("BattleTanks-Backend")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]
