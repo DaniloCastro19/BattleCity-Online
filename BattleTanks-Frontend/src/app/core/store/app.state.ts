@@ -1,4 +1,4 @@
-import { initialPlayerState, PlayerState } from "./player.state";
+import { initialPlayerState, PlayerState } from "./player/player.state";
 
 export interface AppState {
     players: PlayerState;

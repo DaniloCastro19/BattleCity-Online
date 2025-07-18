@@ -5,8 +5,8 @@ import { AppState } from '../../core/store/app.state';
 import {
   connectSignalR,
   sendplayerStatus,
-} from '../../core/store/player.actions';
-import { selectAllPlayers } from '../../core/store/player.selector';
+} from '../../core/store/player/player.actions';
+import { selectAllPlayers } from '../../core/store/player/player.selector';
 import { Observable } from 'rxjs';
 import { Player } from '../../core/models/player.model';
 

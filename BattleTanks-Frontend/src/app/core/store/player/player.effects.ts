@@ -1,6 +1,6 @@
 import { inject, Injectable } from '@angular/core';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
-import { SignalrService } from '../services/signalr.service';
+import { SignalrService } from '../../services/signalr.service';
 import {fromEventPattern, map, catchError, mergeMap, of, from, tap} from 'rxjs';
 import { 
     playerStatusReceived,
