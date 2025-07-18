@@ -1,6 +1,6 @@
 import { inject, Injectable } from '@angular/core';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
-import { SignalrService } from '../../services/signalr.service';
+import { PlayerSignalrService } from '../../services/signalR/player-signalr.service';
 import {fromEventPattern, map, catchError, mergeMap, of, from, tap} from 'rxjs';
 import { 
     playerStatusReceived,
@@ -11,12 +11,12 @@ import {
 @Injectable()
 export class PlayerEffects {
     private actions$ = inject(Actions);
-    private signalRService = inject(SignalrService);
+    private playerSignalrService = inject(PlayerSignalrService);
 
     connectSignalR$ = createEffect(() =>
         this.actions$.pipe(
             ofType(connectSignalR),
-            mergeMap(() => from(this.signalRService.connect())),
+            mergeMap(() => from(this.playerSignalrService.connect())),
             map(() => ({type: '[Player] Connection Succes'})),
             catchError(error => of({
                 type: '[Player] Connection Error',
@@ -27,9 +27,9 @@ export class PlayerEffects {
 
     receiveStatus$ = createEffect(() =>
         fromEventPattern<[string, number, number, number]>(
-            handler => this.signalRService.getHubConnection()
+            handler => this.playerSignalrService.getHubConnection()
             .on('ReceivePlayerStatus', handler),
-            handler => this.signalRService.getHubConnection()
+            handler => this.playerSignalrService.getHubConnection()
             .off('ReceivePlayerStatus', handler)
         ).pipe(
             map(([name,health,x,y]) => playerStatusReceived({name, health, x, y}))
@@ -52,7 +52,7 @@ export class PlayerEffects {
         this.actions$.pipe(
             ofType(sendplayerStatus),
             mergeMap(action =>
-                from(this.signalRService.sendPlayerStatus(
+                from(this.playerSignalrService.sendPlayerStatus(
                     action.name,
                     action.health,
                     action.x,

@@ -1,0 +1,11 @@
+<h1>Waiting Room</h1>
+<div>
+    <ul>
+        @for (msg of chatMessages; track $index) {
+            <li>{{msg.name}}: {{msg.message}} </li>
+        }
+    </ul>
+
+    <input type="text" [(ngModel)]="newMessage" placeholder="Message" >
+    <button (click)="sendChat()">Send</button>
+</div>
