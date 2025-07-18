@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { HubConnection, HubConnectionBuilder } from '@microsoft/signalr';
-import { Subject } from 'rxjs';
+import { BehaviorSubject, Subject } from 'rxjs';
 import { environment } from '../../../../environments/environment.development';
 
 @Injectable({
@@ -10,7 +10,9 @@ export class GameSignalRService {
   private hub: HubConnection;
   private moveSubject = new Subject<{name:string; x:number; y:number}>
   private chatSubject = new Subject<{name:string; message:string}>
-
+  private playersSubject = new BehaviorSubject<string[]>([]);
+  
+  public players$ = this.playersSubject.asObservable();
   public moves$ = this.moveSubject.asObservable();
   public chats$ = this.chatSubject.asObservable();
 
@@ -18,6 +20,11 @@ export class GameSignalRService {
     this.hub = new HubConnectionBuilder()
       .withUrl(`${environment.API_URL}/gamehub`)
       .build();
+
+    this.hub.on('PlayersUpdated', (players:string[]) => {
+      console.log('Players connected: ', players);
+      this.playersSubject.next(players);
+    });
     
     this.hub.on('PlayerMoved', (name, x, y) => {
       console.log('Moved received', {name, x, y});
@@ -57,6 +64,15 @@ export class GameSignalRService {
       await this.hub.invoke('SendChatMessage', name, message );
     } catch (error) {
       console.error('Error sending chat message ', error);
+      throw error;
+    }
+  }
+
+  async joinGame(name:string) {
+    try {
+      await this.hub.invoke('JoinGame', name);
+    } catch (error) {
+      console.error('Error joining player', error);
       throw error;
     }
   }

@@ -1,11 +1,21 @@
 <h1>Waiting Room</h1>
-<div>
-    <ul>
-        @for (msg of chatMessages; track $index) {
-            <li>{{msg.name}}: {{msg.message}} </li>
-        }
-    </ul>
+<input type="text" [(ngModel)]="name" placeholder="Write your name">
+<button (click)="joinGame()" [disabled]="!name.trim()">Join Game</button>
 
-    <input type="text" [(ngModel)]="newMessage" placeholder="Message" >
-    <button (click)="sendChat()">Send</button>
-</div>
+<h2>Connected Players</h2>
+<ul>
+    @for (player of gameHub.players$| async; track player) {
+        <li>{{player}}</li>
+    }
+</ul>
+
+@if (joined) {
+    <h2>Chat</h2>
+    <div>
+        <input type="text" [(ngModel)]="newMessage" placeholder="Write a message" (keyup.enter)="sendChat()">
+        <button (click)="sendChat()"  [disabled]="!newMessage.trim()">Send</button>
+    </div>
+    @for (msg of chatMessages; track name) {
+        <strong>{{msg.name}}</strong>:{{msg.message}}
+    }
+}
