@@ -1,21 +1,28 @@
-<h1>Waiting Room</h1>
-<input type="text" [(ngModel)]="name" placeholder="Write your name">
-<button (click)="joinGame()" [disabled]="!name.trim()">Join Game</button>
+<section class="join-section">
+    <h1>Waiting Room</h1>
+    <input type="text" [(ngModel)]="name" placeholder="Write your name">
+    <button (click)="joinGame()" [disabled]="!name.trim()">Join Game</button>
+</section>
 
-<h2>Connected Players</h2>
-<ul>
-    @for (player of gameHub.players$| async; track player) {
-        <li>{{player}}</li>
-    }
-</ul>
 
-@if (joined) {
-    <h2>Chat</h2>
-    <div>
-        <input type="text" [(ngModel)]="newMessage" placeholder="Write a message" (keyup.enter)="sendChat()">
-        <button (click)="sendChat()"  [disabled]="!newMessage.trim()">Send</button>
+<section class="players-connected-section">
+    <h2>Connected Players</h2>
+    <ul>
+        @for (player of gameHub.players$ | async; track player) {
+            <li>{{player}}</li>
+        }
+    </ul>
+</section>
+
+@if (joined()) {
+    <div class="chat">
+        <h2>Chat</h2>
+        <div>
+            <input type="text" [(ngModel)]="newMessage" placeholder="Write a message" (keyup.enter)="sendChat()">
+            <button (click)="sendChat()"  [disabled]="!newMessage.trim()">Send</button>
+        </div>
     </div>
-    @for (msg of chatMessages; track name) {
-        <strong>{{msg.name}}</strong>:{{msg.message}}
-    }
+
 }
+
+<button (click)="startGame()" [disabled]="!joined()">Start Game</button>

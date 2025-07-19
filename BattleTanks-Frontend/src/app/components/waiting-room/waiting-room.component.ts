@@ -2,6 +2,7 @@ import { Component, OnInit, signal } from '@angular/core';
 import { GameSignalRService } from '../../core/services/signalR/game-signal-r.service';
 import { FormsModule } from '@angular/forms';
 import { AsyncPipe } from '@angular/common';
+import { Router } from '@angular/router';
 
 @Component({
   selector: 'app-waiting-room',
@@ -11,20 +12,23 @@ import { AsyncPipe } from '@angular/common';
 })
 export class WaitingRoomComponent implements OnInit{
   name = '';
-  chatMessages: Array<{name:string, message: string }> = [];
   newMessage =  '';
-  joined = false;
-  players$!: any;
+  chatMessages: Array<{name:string, message: string }> = [];
+  players: string[] = [];
+  joined = signal(false);
+  router:Router = new Router();
 
   constructor(public gameHub: GameSignalRService) {
-    this.players$ = this.gameHub.players$;
   }
 
   ngOnInit(): void {
     this.gameHub.connect();
+    this.gameHub.players$.subscribe(player => {
+      this.players = player;
+    });
     
     this.gameHub.chats$.subscribe(message => {
-      if(this.joined){
+      if(this.joined()){
         this.chatMessages.push(message);
       }
     });
@@ -37,8 +41,16 @@ export class WaitingRoomComponent implements OnInit{
   }
   
   joinGame(): void{
-    this.gameHub.joinGame(this.name.trim()).then(() => {
-      this.joined = true;
-    }).catch(err => console.error(err));
+    this.gameHub.joinGame(this.name.trim());
+    this.joined.set(true);
+  }
+
+  startGame(): void{
+    if (this.players.length > 0){
+      this.router.navigateByUrl('/game')
+
+    }else{
+        console.log("At least one player must join to session to start the game.");
+    }
   }
 }

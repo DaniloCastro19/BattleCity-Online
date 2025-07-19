@@ -37,7 +37,7 @@ public class GameHub : Hub
     }
     public async Task SendChatMessage(string name, string message)
     {
-        await Clients.Others.SendAsync("ChatMessageReceived", name, message);
+        await Clients.All.SendAsync("ChatMessageReceived", name, message);
     }
 }
 
