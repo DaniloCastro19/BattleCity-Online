@@ -1,4 +1,5 @@
 import { Routes } from '@angular/router';
+import { GameCanvasComponent } from './components/game-canvas/game-canvas.component';
 
 export const routes: Routes = [
     {
@@ -12,6 +13,6 @@ export const routes: Routes = [
     },
     {
         path: 'game',
-        loadComponent: () => import('./components/game-canvas/game-canvas.component').then(c => c.GameCanvasComponent)
+        component: GameCanvasComponent
     }
 ];
