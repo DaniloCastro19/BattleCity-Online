@@ -1,56 +1,68 @@
 import { Component, OnInit, signal } from '@angular/core';
-import { GameSignalRService } from '../../core/services/signalR/game-signal-r.service';
-import { FormsModule } from '@angular/forms';
+import { FormControl, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { AsyncPipe } from '@angular/common';
 import { Router } from '@angular/router';
+import { AppState } from '../../core/store/app.state';
+import { Store } from '@ngrx/store';
+import { connectToGameHub, sendChatMessage, joinGame} from '../../core/store/game/game.actions';
+import { selectAllGamePlayers, selectGameJoined } from '../../core/store/game/game.selectors';
+import { Observable, take } from 'rxjs';
+import { Player } from '../../core/models/player.model';
+import { ChatMessage } from '../../core/models/chat-message.model';
 
 @Component({
   selector: 'app-waiting-room',
-  imports: [FormsModule, AsyncPipe],
+  imports: [FormsModule, AsyncPipe,ReactiveFormsModule],
   templateUrl: './waiting-room.component.html',
   styleUrl: './waiting-room.component.scss'
 })
 export class WaitingRoomComponent implements OnInit{
-  name = '';
-  newMessage =  '';
-  chatMessages: Array<{name:string, message: string }> = [];
-  players: string[] = [];
-  joined = signal(false);
-  router:Router = new Router();
+  playerForm: FormGroup;
+  chatForm: FormGroup;
+  name: FormControl;
+  newMessage: FormControl;
+  chatMessages$!: Observable<ChatMessage[]>;
+  players$!: Observable<Player[]>;
+  joined$!: Observable<any>;
+  
+  constructor(private store: Store<AppState>, private router: Router) {
+    this.players$ = this.store.select(selectAllGamePlayers);
+    this.chatMessages$ = this.store.select(state => state.game.chatMessages);
+    this.joined$ = this.store.select(selectGameJoined);
 
-  constructor(public gameHub: GameSignalRService) {
+    this.name = new FormControl('', Validators.required)
+    this.playerForm = new FormGroup({
+      name: this.name,
+    });
+    this.newMessage = new FormControl('', Validators.required)
+    this.chatForm = new FormGroup({
+      newMessage: this.newMessage,
+    });
+
+
   }
 
   ngOnInit(): void {
-    this.gameHub.connect();
-    this.gameHub.players$.subscribe(player => {
-      this.players = player;
-    });
-    
-    this.gameHub.chats$.subscribe(message => {
-      if(this.joined()){
-        this.chatMessages.push(message);
-      }
-    });
+    this.store.dispatch(connectToGameHub());
   }
 
   sendChat(){
-    if (!this.joined) return;
-    this.gameHub.sendChatMessage(this.name, this.newMessage.trim());
-    this.newMessage = "";
+    if (!this.joined$) return;
+    this.store.dispatch(sendChatMessage({name: this.name.value, message: this.newMessage.value}));
+    this.newMessage.setValue('');
   }
   
   joinGame(): void{
-    this.gameHub.joinGame(this.name.trim());
-    this.joined.set(true);
+    this.store.dispatch(joinGame({name: this.name.value}));
   }
 
   startGame(): void{
-    if (this.players.length > 0){
+    this.players$.pipe(take(1)).subscribe(players =>{
+    if (players.length){
       this.router.navigateByUrl('/game')
-
     }else{
-        console.log("At least one player must join to session to start the game.");
+      console.warn("At least one player must join.");
     }
+    })
   }
 }
