@@ -35,4 +35,4 @@
     </div>
 }
 
-<button (click)="startGame()" [disabled]="(joined$ | async)">Start Game</button>
+<button (click)="startGame()" [disabled]="!(joined$ | async)">Start Game</button>
