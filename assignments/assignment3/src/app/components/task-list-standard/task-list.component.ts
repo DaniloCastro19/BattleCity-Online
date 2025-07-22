@@ -8,7 +8,7 @@ import { Task } from '../../core/models/task.model';
 import { AsyncPipe } from '@angular/common';
 
 @Component({
-  selector: 'app-task-list',
+  selector: 'app-task-list-standard',
   imports: [AsyncPipe, FormsModule],
   templateUrl: './task-list.component.html',
   styleUrl: './task-list.component.scss'

@@ -9,4 +9,3 @@ export const initialState: TaskState = {
     tasks: [],
     loaded: false
 }
-
