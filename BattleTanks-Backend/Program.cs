@@ -28,4 +28,5 @@ app.UseCors("CorsPolicy");
 app.UseHttpsRedirection();
 app.MapControllers();
 app.MapHub<PlayerHub>("/playerhub");
+app.MapHub<GameHub>("/gamehub");
 app.Run();
