@@ -1,20 +1,34 @@
+import { CommonModule } from '@angular/common';
 import { AfterViewInit, Component, ElementRef, OnDestroy, ViewChild } from '@angular/core';
-import { animationFrameScheduler, fromEvent, map, Subscription, tap, throttle, throttleTime } from 'rxjs';
+import { Store } from '@ngrx/store';
+import { animationFrameScheduler, fromEvent, map, Observable, Subscription, tap, throttle, throttleTime } from 'rxjs';
+import { Player } from '../../core/models/player.model';
+import { GameState } from '../../core/store/game/game.state';
+import { AppState } from '../../core/store/app.state';
+import { selectPlayerState } from '../../core/store/player/player.selector';
 
 @Component({
   selector: 'app-game-canvas',
-  imports: [],
+  imports: [CommonModule],
+  standalone:true,
   templateUrl: './game-canvas.component.html',
   styleUrl: './game-canvas.component.scss'
 })
 export class GameCanvasComponent implements AfterViewInit, OnDestroy{
 
+  // Canvas Data
   @ViewChild('canvas') canvasRef!: ElementRef<HTMLCanvasElement>;
-
   private canvasContext!: CanvasRenderingContext2D;
   private subs!: Subscription;
-
   private tankStatus = {x:200, y:150, width:30, height:20, speed: 5};
+  
+  // Player Data
+  player$!: Observable<Player>;
+  gameState$!: Observable<GameState>;
+
+  constructor(private store:Store<AppState> ){
+        this.player$ = this.store.select(selectPlayerState);
+  }
 
   ngAfterViewInit(): void {
     const canvasElement = this.canvasRef.nativeElement;

@@ -2,11 +2,11 @@ import { GameState, initialGameState } from "./game/game.state";
 import { initialPlayerState, PlayerState } from "./player/player.state";
 
 export interface AppState {
-    players: PlayerState,
+    player: PlayerState,
     game: GameState
 }
 
 export const initialAppState: AppState = {
-    players: initialPlayerState,
+    player: initialPlayerState,
     game: initialGameState
 }

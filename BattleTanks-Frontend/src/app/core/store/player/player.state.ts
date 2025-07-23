@@ -1,9 +1,13 @@
 import { Player } from "../../models/player.model";
 
 export interface PlayerState{
-    players: {[name:string]: Player};
+    currentPlayer: Player | null;
+    loading: boolean;
+    error: string | null;
 }
 
 export const initialPlayerState: PlayerState = {
-    players: {}
+    currentPlayer: null,
+    loading: false,
+    error: null
 };

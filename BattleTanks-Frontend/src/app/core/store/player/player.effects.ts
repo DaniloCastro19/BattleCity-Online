@@ -2,16 +2,21 @@ import { inject, Injectable } from '@angular/core';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { PlayerSignalrService } from '../../services/signalR/player-signalr.service';
 import {fromEventPattern, map, catchError, mergeMap, of, from, tap} from 'rxjs';
-import { 
-    playerStatusReceived,
-    sendplayerStatus,
-    connectSignalR
-} from './player.actions';
+import * as PlayerActions from './player.actions';
 
 @Injectable()
 export class PlayerEffects {
     private actions$ = inject(Actions);
     private playerSignalrService = inject(PlayerSignalrService);
+
+
+    // TODO
+    // createPlayer$ = createEffect(() => 
+    //     this.actions$.pipe(
+    //         ofType(PlayerActions.createPlayerRequest),
+    //         mergeMap
+    //     )
+    // )
 
     connectSignalR$ = createEffect(() =>
         this.actions$.pipe(

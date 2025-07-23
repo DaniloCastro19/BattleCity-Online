@@ -1,12 +1,54 @@
 import { createAction, props } from "@ngrx/store";
+import { Player, PlayerDirection, PlayerPosition, PlayerStatus} from "../../models/player.model";
 
-export const connectSignalR = createAction('[Player] Connected to SignalR');
-export const playerStatusReceived = createAction(
-    '[Player] Status Received',
-    props<{name: string; health: number; x:number; y:number}>()
+export const createPlayerRequest = createAction(
+    '[Player] Create Request',
+    props<{ userId: string}>()
 );
 
-export const sendplayerStatus= createAction(
-    '[Player] Connected to SignalR',
-    props<{name:string; health:number; x:number; y:number}>()
+export const createPlayerSuccess = createAction(
+    '[Player] Create Success',
+    props<{player: Player}>()
 );
+export const createPlayerFailure = createAction(
+    '[Player] Create Failure',
+    props<{error: string}>()
+);
+
+// Tank Updates
+export const updatePlayerPosition = createAction(
+    '[Player] Update Position',
+    props<{ position: PlayerPosition }>()
+);
+
+export const updatePlayerDirection = createAction(
+    '[Player] Update Direction',
+    props<{ direction: PlayerDirection }>()
+);
+
+export const updatePlayerHealth = createAction(
+    '[Player] Update Player Health',
+    props<{ health: number }>()
+);
+
+export const updatePlayerScore = createAction(
+    '[Player] Update Score',
+    props<{ score: number }>()
+);
+
+export const updatePlayerAmmo = createAction(
+    '[Player] Update Ammo',
+    props<{ ammo: number }>()
+);
+
+export const updatePlayerStatus = createAction(
+    '[Player] Update Status',
+    props<{ status: PlayerStatus}>()
+);
+
+// Other actions
+export const playerShoot = createAction('[Player] Shoot');
+
+export const resetPlayer = createAction('[Player] Restet');
+
+export const syncPlayerState = createAction('[Player] Sync State');
