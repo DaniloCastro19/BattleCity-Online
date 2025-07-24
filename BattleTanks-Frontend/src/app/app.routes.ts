@@ -4,7 +4,7 @@ import { GameCanvasComponent } from './components/game-canvas/game-canvas.compon
 export const routes: Routes = [
     {
         path: '',
-        redirectTo: 'lobby',
+        redirectTo: 'game',
         pathMatch: 'full'
     },
     {

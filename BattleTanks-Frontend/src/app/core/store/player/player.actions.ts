@@ -40,6 +40,10 @@ export const updatePlayerAmmo = createAction(
     '[Player] Update Ammo',
     props<{ ammo: number }>()
 );
+export const incrementScore = createAction(
+    '[Player] Increment Score',
+    props<{ points: number }>()
+);
 
 export const updatePlayerStatus = createAction(
     '[Player] Update Status',

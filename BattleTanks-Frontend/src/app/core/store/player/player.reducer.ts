@@ -100,6 +100,18 @@ export const playerReducer = createReducer(
       remotePlayers: remainingPlayers
     };
   }),
+  // En player.reducer.ts
+  on(PlayerActions.incrementScore, (state, { points }) => {
+  if (!state.currentPlayer) return state;
+  
+    return {
+      ...state,
+      currentPlayer: {
+        ...state.currentPlayer,
+        score: state.currentPlayer.score + points
+      }
+    };
+  }),
   
   on(PlayerActions.remotePlayersAdded, (state, { players }) => {
     const remotePlayers = players.reduce((acc, player) => {

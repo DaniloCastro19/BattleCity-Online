@@ -9,7 +9,7 @@ export interface GameState extends EntityState<Player> {
 }
 
 export const gameAdapter = createEntityAdapter<Player>({
-  selectId: player => player.name,
+  selectId: player => player.userId,
 });
 
 export const initialGameState: GameState = gameAdapter.getInitialState({

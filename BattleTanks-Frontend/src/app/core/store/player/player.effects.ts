@@ -11,8 +11,8 @@ import { selectCurrentPlayer, selectPlayerSessionId } from './player.selector';
 export class PlayerEffects {
     private actions$ = inject(Actions);
     private gameSignalrService = inject(GameSignalRService);
-
-    constructor(private store: Store<AppState> ){}
+    private store = inject(Store<AppState>);
+    constructor(){}
     registerPlayer$ = createEffect(() =>
         this.actions$.pipe(
             ofType(PlayerActions.createPlayerSuccess),
@@ -51,7 +51,7 @@ export class PlayerEffects {
                 if (player && sessionId) {
                     const bullet = {
                         position: player.position,
-                        player: player.direction,
+                        direction: player.direction,
                         speed: 10,
                     };
                     this.gameSignalrService.playerShoot(sessionId, bullet);

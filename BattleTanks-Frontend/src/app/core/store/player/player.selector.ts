@@ -41,6 +41,12 @@ export const selectPlayerDirection = createSelector(
   (player) => player?.direction || 'up'
 );
 
+export const selectPlayerPosition = createSelector(
+  selectCurrentPlayer,
+  (player) => player?.position || {x:50, y:50}
+);
+
+
 export const selectPlayerStatus = createSelector(
   selectCurrentPlayer,
   (player) => player?.status || 'alive'
