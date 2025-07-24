@@ -46,6 +46,32 @@ export const updatePlayerStatus = createAction(
     props<{ status: PlayerStatus}>()
 );
 
+export const remotePlayerUpdated = createAction(
+  '[Player] Remote Player Updated',
+  props<{ player: Player }>()
+);
+
+export const remotePlayerAdded = createAction(
+  '[Player] Remote Player Added',
+  props<{ player: Player }>()
+);
+
+export const remotePlayerRemoved = createAction(
+  '[Player] Remote Player Removed',
+  props<{ sessionId: string }>()
+);
+
+export const remotePlayersAdded = createAction(
+  '[Player] Remote Players Added',
+  props<{ players: Player[] }>()
+);
+
+// Acción para impacto de bala
+export const bulletHitPlayer = createAction(
+  '[Player] Bullet Hit Player',
+  props<{ targetSessionId: string }>()
+);
+
 // Other actions
 export const playerShoot = createAction('[Player] Shoot');
 

@@ -73,7 +73,45 @@ export const playerReducer = createReducer(
                 status
             } : null
         })),
-
+    on(PlayerActions.remotePlayerAdded, (state, { player }) => {
+    return {
+      ...state,
+      remotePlayers: {
+        ...state.remotePlayers,
+        [player.sessionId]: player
+      }
+    };
+  }),
+  
+  on(PlayerActions.remotePlayerUpdated, (state, { player }) => {
+    return {
+      ...state,
+      remotePlayers: {
+        ...state.remotePlayers,
+        [player.sessionId]: player
+      }
+    };
+  }),
+  
+  on(PlayerActions.remotePlayerRemoved, (state, { sessionId }) => {
+    const { [sessionId]: removed, ...remainingPlayers } = state.remotePlayers;
+    return {
+      ...state,
+      remotePlayers: remainingPlayers
+    };
+  }),
+  
+  on(PlayerActions.remotePlayersAdded, (state, { players }) => {
+    const remotePlayers = players.reduce((acc, player) => {
+      acc[player.sessionId] = player;
+      return acc;
+    }, {} as Record<string, Player>);
+    
+    return {
+      ...state,
+      remotePlayers
+    };
+  }),
     // Other actions
     on(PlayerActions.playerShoot, (state) => ({
             ...state,

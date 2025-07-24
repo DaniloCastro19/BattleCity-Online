@@ -12,7 +12,10 @@ export const selectPlayerLoading = createSelector(
   selectPlayerState,
   (state) => state.loading
 );
-
+export const selectPlayerSessionId = createSelector(
+  selectPlayerState,
+  (state) => state.currentPlayer?.sessionId
+);
 export const selectPlayerError = createSelector(
   selectPlayerState,
   (state) => state.error

@@ -2,38 +2,52 @@ import { Injectable } from '@angular/core';
 import { HubConnection, HubConnectionBuilder } from '@microsoft/signalr';
 import { BehaviorSubject, Subject } from 'rxjs';
 import { environment } from '../../../../environments/environment.development';
+import { Player } from '../../models/player.model';
 
 @Injectable({
   providedIn: 'root'
 })
 export class GameSignalRService {
   private hub: HubConnection;
-  private moveSubject = new Subject<{name:string; x:number; y:number}>
-  private chatSubject = new Subject<{name:string; message:string}>
-  private playersSubject = new BehaviorSubject<string[]>([]);
+  private playerRegisteredSubject = new Subject<Player>();
+  private playerStateUpdatedSubject = new Subject<Player>();
+  private bulletFiredSubject = new Subject<{sessionId: string, bullet: any}>();
+  private collisionSubject = new Subject<{shooterId: string, targetId: string}>();
+  private playerDisconnectedSubject = new Subject<string>();
+  private currentPlayersSubject = new BehaviorSubject<Player[]>([]);
+
   
-  public players$ = this.playersSubject.asObservable();
-  public moves$ = this.moveSubject.asObservable();
-  public chats$ = this.chatSubject.asObservable();
+  public playerRegistered$ = this.playerRegisteredSubject.asObservable();
+  public playerStateUpdated$ = this.playerStateUpdatedSubject.asObservable();
+  public bulletFired$ = this.bulletFiredSubject.asObservable();
+  public collisionOccurred$ = this.collisionSubject.asObservable();
+  public playerDisconnected$ = this.playerDisconnectedSubject.asObservable();
+  public currentPlayers$ = this.currentPlayersSubject.asObservable();
 
   constructor() {
     this.hub = new HubConnectionBuilder()
       .withUrl(`${environment.API_URL}/gamehub`)
       .build();
 
-    this.hub.on('PlayersUpdated', (players:string[]) => {
-      console.log('Players connected: ', players);
-      this.playersSubject.next(players);
+    this.hub.on('PlayerRegistered', (player: Player) => {
+      this.playerRegisteredSubject.next(player);
     });
     
-    this.hub.on('PlayerMoved', (name, x, y) => {
-      console.log('Moved received', {name, x, y});
-      this.moveSubject.next({name, x, y});
+    this.hub.on('PlayerStateUpdated', (player: Player) => {
+      this.playerStateUpdatedSubject.next(player);
     });
     
-    this.hub.on('ChatMessageReceived', (name,message) => {
-      console.log('Chat received', {name, message});
-      this.chatSubject.next({name, message});
+    this.hub.on('BulletFired', (sessionId: string, bullet: any) => {
+      this.bulletFiredSubject.next({sessionId, bullet});
+    });
+    this.hub.on('CollisionOccurred', (shooterId: string, targetId: string) => {
+      this.collisionSubject.next({shooterId, targetId});
+    });
+    this.hub.on('PlayerDisconnected', (sessionId: string) => {
+      this.playerDisconnectedSubject.next(sessionId);
+    });
+    this.hub.on('CurrentPlayers', (players: Player[]) => {
+      this.currentPlayersSubject.next(players);
     });
   }
 
@@ -50,29 +64,38 @@ export class GameSignalRService {
   }
 
 
-  async sendPlayerMove(name:string, x:number, y:number): Promise<void> {
+  async registerPlayer(player: Player): Promise<void> {
     try {
-      await this.hub.invoke('PlayerMove', name, x, y);
+      await this.hub.invoke('RegisterPlayer', player);
     } catch (error) {
-      console.error('Error sending player move', error);
+      console.error('Error registering player', error);
       throw error;
     }
   }
 
-  async sendChatMessage(name:string, message:string): Promise<void> {
+  async updatePlayerState(player: Player): Promise<void> {
     try {
-      await this.hub.invoke('SendChatMessage', name, message );
+      await this.hub.invoke('UpdatePlayerState', player);
     } catch (error) {
-      console.error('Error sending chat message ', error);
+      console.error('Error sending player update', error);
       throw error;
     }
   }
 
-  async joinGame(name:string) {
+  async playerShoot(sessionId: string, bullet:any): Promise<void> {
     try {
-      await this.hub.invoke('JoinGame', name);
+      await this.hub.invoke('PlayerShoot', sessionId, bullet );
     } catch (error) {
-      console.error('Error joining player', error);
+      console.error('Error sending shoot event ', error);
+      throw error;
+    }
+  }
+
+  async reportGameCollision(shooterSessionId: string, targetSessionId: string): Promise<void> {
+    try {
+      await this.hub.invoke('ReportCollision', shooterSessionId, targetSessionId);
+    } catch (error) {
+      console.error('Error reporting collision', error);
       throw error;
     }
   }
