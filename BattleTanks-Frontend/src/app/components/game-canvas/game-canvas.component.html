@@ -1,40 +1,23 @@
 <div class="game-container">
-    <div class="player-panel retro-panel">
-        <div class="player-name">
-            <span class="label">PLAYER: </span>
-            <span class="value">{{ (player$ | async)?.userId || 'Guest' }}</span>
+    <div class="player-panel">
+        <div class="player-info">
+            <span>PLAYER: {{ (player$ | async)?.userId || 'Guest' }}</span>
+            <span [class]="(status$ | async) || ''">
+            STATE: {{ getStatusText((status$ | async) || 'alive') }}
+            </span>
         </div>
-    </div>
-    <div class="player-status">
-        <span class="label">STATE: </span>
-        <span class="value" [class.alive]="(status$ | async) === 'alive'"
-                   [class.injured]="(status$ | async) === 'injured'"
-                   [class.dead]="(status$ | async) === 'dead'">
-          {{ getStatusText((status$ | async) || 'alive') }}
-        </span>
-    </div>
-
-    <div class="plater-stats">
-        <div class="health">
-            <span class="label">HEALTH: </span>
-            <div class="hearts">
+        
+        <div class="stats">
+            <div>
+            HEALTH: 
             @for (heart of getHearts((health$ | async) || 100); track $index) {
-                <span class="heart" [class.full]="heart === 1"></span>
-          }
+                <span class="heart" [class.full]="heart === 1">❤️</span>
+            }
             </div>
+            <div>AMMO: {{ ammo$ | async }}</div>
+            <div>SCORE: {{ score$ | async }}</div>
         </div>
     </div>
 
-    <div class="ammo">
-        <span class="label">AMMO: </span>
-        <span class="value"> {{ ammo$ | async }} </span>
-    </div>
-
-    <div class="score">
-        <span class="label">SCORE: </span>
-        <span class="value">{{ score$ | async }}</span>
-    </div>
+    <canvas #canvas width="800" height="600"></canvas>
 </div>
-<canvas #canvasBattlefield>
-    
-</canvas>
