@@ -1,21 +1,9 @@
 import { CommonModule } from '@angular/common';
-import { Component, ElementRef, ViewChild, AfterViewInit, OnDestroy } from '@angular/core';
-import { Store } from '@ngrx/store';
+import { Component, ElementRef, ViewChild, AfterViewInit, OnDestroy, inject } from '@angular/core';
 import { fromEvent, Observable, Subscription } from 'rxjs';
-import { AppState } from '../../core/store/app.state';
-import { 
-  selectCurrentPlayer, 
-  selectPlayerHealth, 
-  selectPlayerStatus, 
-  selectPlayerScore, 
-  selectPlayerAmmo 
-} from '../../core/store/player/player.selector';
-import { 
-  playerShoot, 
-  updatePlayerDirection, 
-  updatePlayerPosition 
-} from '../../core/store/player/player.actions';
-import { Player, PlayerDirection, PlayerStatus } from '../../core/models/player.model';
+
+import { PlayerDirection, PlayerStatus } from '../../core/models/player.model';
+import { PlayerStore } from '../../core/store/player/player.state';
 
 @Component({
   selector: 'app-game',
@@ -31,28 +19,21 @@ export class GameCanvasComponent implements AfterViewInit, OnDestroy {
   private animationId!: number;
   private keySub!: Subscription;
 
-  // State observables
-  player$: Observable<Player | null>;
-  health$: Observable<number>;
-  status$: Observable<PlayerStatus>;
-  score$: Observable<number>;
-  ammo$: Observable<number>;
+  playerStore = inject(PlayerStore);
+  
+  // Signal store access
+  position = this.playerStore.position;
+  direction = this.playerStore.direction;
+  status = this.playerStore.status;
+  health = this.playerStore.health;
+  score = this.playerStore.score;
+  ammo = this.playerStore.ammo;
 
-  // Game local state
-  private playerX = 400;
-  private playerY = 300;
-  private playerDir: PlayerDirection = 'up';
   private obstacles: {x: number; y: number}[] = [];
   private enemies: {x: number; y: number}[] = [];
   private bullets: {x: number; y: number; dir: PlayerDirection}[] = [];
+  public currentScore = 0;
 
-  constructor(private store: Store<AppState>) {
-    this.player$ = this.store.select(selectCurrentPlayer);
-    this.health$ = this.store.select(selectPlayerHealth);
-    this.status$ = this.store.select(selectPlayerStatus);
-    this.score$ = this.store.select(selectPlayerScore);
-    this.ammo$ = this.store.select(selectPlayerAmmo);
-  }
 
   ngAfterViewInit(): void {
     this.ctx = this.canvasRef.nativeElement.getContext('2d')!;
@@ -101,35 +82,56 @@ export class GameCanvasComponent implements AfterViewInit, OnDestroy {
   }
 
   private movePlayer(dx: number, dy: number, dir: PlayerDirection) {
-    const newX = Math.max(30, Math.min(770, this.playerX + dx));
-    const newY = Math.max(30, Math.min(570, this.playerY + dy));
+    const currentPosition = this.position();
+    const newX = Math.max(30, Math.min(770, currentPosition.x + dx));
+    const newY = Math.max(30, Math.min(570, currentPosition.y+ dy));
     
     // Verify obstacles collisions
-    if (!this.checkCollision(newX, newY)) {
-      this.playerX = newX;
-      this.playerY = newY;
-      this.playerDir = dir;
-      this.store.dispatch(updatePlayerDirection({ direction: dir }));
-      this.store.dispatch(updatePlayerPosition({ position: { x: newX, y: newY } }));
+    if (!this.checkPlayerCollision(newX, newY)) {
+      this.playerStore.updatePosition({x: newX, y: newY});
+      this.playerStore.updateDirection(dir);
     }
   }
 
   private shoot() {
-    this.store.dispatch(playerShoot());
+
+    if(this.playerStore.shoot()){
+      const currentPosition = this.position();
     
     // Create a bullet from player current position
     this.bullets.push({
-      x: this.playerX,
-      y: this.playerY,
-      dir: this.playerDir
+      x: currentPosition.x,
+      y: currentPosition.y,
+      dir: this.direction()
     });
   }
+  }
 
-  private checkCollision(x: number, y: number): boolean {
-    // Obstacles collisions
-    return this.obstacles.some(obs => {
-      return Math.abs(x - obs.x) < 40 && Math.abs(y - obs.y) < 40;
+    private checkPlayerCollision(x: number, y: number): boolean {
+    // Player collision box (tank body)
+    const playerBox = {x, y, width: 30, height: 30};
+    
+    return this.checkCollision(playerBox);
+  }
+
+  private checkCollision(object: {x: number; y: number; width: number; height: number}): boolean {
+    // Check collision with obstacles
+    const obstacleCollision = this.obstacles.some(obs => {
+      return object.x < obs.x + 40 &&
+             object.x + object.width > obs.x &&
+             object.y < obs.y + 40 &&
+             object.y + object.height > obs.y;
     });
+
+    // Check collision with enemies
+    const enemyCollision = this.enemies.some(enemy => {
+      return object.x < enemy.x + 40 &&
+             object.x + object.width > enemy.x &&
+             object.y < enemy.y + 40 &&
+             object.y + object.height > enemy.y;
+    });
+
+    return obstacleCollision || enemyCollision;
   }
 
   private gameLoop() {
@@ -139,25 +141,75 @@ export class GameCanvasComponent implements AfterViewInit, OnDestroy {
   }
 
   private update() {
-    // Move bullet
-    this.bullets.forEach(bullet => {
+    // Move bullets and check collisions
+    for (let i = this.bullets.length - 1; i >= 0; i--) {
+      const bullet = this.bullets[i];
+
+      // Move bullet based on direction
       switch(bullet.dir) {
         case 'up': bullet.y -= 10; break;
         case 'down': bullet.y += 10; break;
         case 'left': bullet.x -= 10; break;
         case 'right': bullet.x += 10; break;
       }
-    });
+
+      // Bullet collision box
+      const bulletBox = {x: bullet.x - 5, y: bullet.y - 5, width: 10, height: 10};
+      
+      // Check bullet collisions
+      if (this.checkBulletCollision(bulletBox, i)) {
+        this.bullets.splice(i, 1);
+      }
+    }
     
-    // Delete bullet out of canvas
+    // Delete bullets that are out of canvas
     this.bullets = this.bullets.filter(b => 
       b.x > 0 && b.x < 800 && b.y > 0 && b.y < 600
     );
   }
 
+  private checkBulletCollision(bulletBox: {x: number; y: number; width: number; height: number}, bulletIndex: number): boolean {
+    // Check collision with obstacles
+    for (let i = this.obstacles.length - 1; i >= 0; i--) {
+      const obstacle = this.obstacles[i];
+      const obstacleBox = {x: obstacle.x, y: obstacle.y, width: 40, height: 40};
+      
+      if (this.isColliding(bulletBox, obstacleBox)) {
+        this.obstacles.splice(i, 1);
+        this.playerStore.incrementScore(50);
+        return true;
+      }
+    }
+
+    // Check collision with enemies
+    for (let i = this.enemies.length - 1; i >= 0; i--) {
+      const enemy = this.enemies[i];
+      const enemyBox = {x: enemy.x, y: enemy.y, width: 40, height: 40};
+      
+      if (this.isColliding(bulletBox, enemyBox)) {
+        
+        // Remove enemy
+        this.enemies.splice(i, 1);
+        this.playerStore.incrementScore(100);
+        return true;
+      }
+    }
+    return false;
+  }
+
+  private isColliding(rect1: {x: number; y: number; width: number; height: number}, 
+                     rect2: {x: number; y: number; width: number; height: number}): boolean {
+    return rect1.x < rect2.x + rect2.width &&
+           rect1.x + rect1.width > rect2.x &&
+           rect1.y < rect2.y + rect2.height &&
+           rect1.y + rect1.height > rect2.y;
+  }
+
+
   private render() {
     const ctx = this.ctx;
     const canvas = this.canvasRef.nativeElement;
+    const playerPosition = this.position();
     
     // Clean canvas
     ctx.clearRect(0, 0, canvas.width, canvas.height);
@@ -167,7 +219,7 @@ export class GameCanvasComponent implements AfterViewInit, OnDestroy {
     ctx.fillRect(0, 0, canvas.width, canvas.height);
     
     // Draw Obstacles
-    ctx.fillStyle = '#8B4513';
+    ctx.fillStyle = '#d3cdc9ff';
     this.obstacles.forEach(obs => {
       ctx.fillRect(obs.x, obs.y, 40, 40);
     });
@@ -188,7 +240,7 @@ export class GameCanvasComponent implements AfterViewInit, OnDestroy {
     
     // Draw player
     ctx.fillStyle = '#1E88E5';
-    this.drawTank(this.playerX, this.playerY, this.playerDir);
+    this.drawTank(playerPosition.x, playerPosition.y, this.direction());
   }
 
   private drawTank(x: number, y: number, dir: PlayerDirection) {

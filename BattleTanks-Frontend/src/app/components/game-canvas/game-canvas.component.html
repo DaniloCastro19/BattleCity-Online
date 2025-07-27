@@ -1,21 +1,19 @@
 <div class="game-container">
     <div class="player-panel">
         <div class="player-info">
-            <span>PLAYER: {{ (player$ | async)?.userId || 'Guest' }}</span>
-            <span [class]="(status$ | async) || ''">
-            STATE: {{ getStatusText((status$ | async) || 'alive') }}
-            </span>
+            <span>PLAYER: {{ playerStore.player().userId || 'Guest' }}</span>
+            <span> STATE: {{ getStatusText(playerStore.status()) || 'alive' }}</span>
         </div>
         
         <div class="stats">
             <div>
             HEALTH: 
-            @for (heart of getHearts((health$ | async) || 100); track $index) {
+            @for (heart of getHearts(playerStore.health()); track $index) {
                 <span class="heart" [class.full]="heart === 1">❤️</span>
             }
             </div>
-            <div>AMMO: {{ ammo$ | async }}</div>
-            <div>SCORE: {{ score$ | async }}</div>
+            <div>AMMO: {{ playerStore.ammo() }}</div>
+            <div>SCORE: {{ playerStore.score() }}</div>
         </div>
     </div>
 
