@@ -23,42 +23,42 @@ export class GameEffects {
         ),
     );
 
-    joinGame$ = createEffect(
-        () => this.actions$.pipe(
-            ofType(GameActions.joinGame),
-            mergeMap(({name}) => from(this.gameSignalrService.joinGame(name))
-            .pipe(
-                map(() => GameActions.joinGameSuccess({player: {name, health:100, x:0, y:0}}))
-                )
-            )
-        )
-    );
+    // joinGame$ = createEffect(
+    //     () => this.actions$.pipe(
+    //         ofType(GameActions.joinGame),
+    //         mergeMap(({name}) => from(this.gameSignalrService.joinGame(name))
+    //         .pipe(
+    //             map(() => GameActions.joinGameSuccess({player: {name, health:100, x:0, y:0}}))
+    //             )
+    //         )
+    //     )
+    // );
 
-    sendChat$ = createEffect(() =>
-        this.actions$.pipe(
-            ofType(GameActions.sendChatMessage),
-            tap(actions => this.gameSignalrService.sendChatMessage(actions.name, actions.message))
-        ),{ dispatch: false}
-    );
+    // sendChat$ = createEffect(() =>
+    //     this.actions$.pipe(
+    //         ofType(GameActions.sendChatMessage),
+    //         tap(actions => this.gameSignalrService.sendChatMessage(actions.name, actions.message))
+    //     ),{ dispatch: false}
+    // );
 
-    playersUpdated$ = createEffect(() =>
-        this.gameSignalrService.players$.pipe(
-            map(players => players.map(name => ({
-                name,
-                health:100,
-                x:0,
-                y:0
-            } as Player))),
-            map(players => GameActions.updatePlayers({players}))
-        )
-    );
+    // playersUpdated$ = createEffect(() =>
+    //     this.gameSignalrService.players$.pipe(
+    //         map(players => players.map(name => ({
+    //             name,
+    //             health:100,
+    //             x:0,
+    //             y:0
+    //         } as Player))),
+    //         map(players => GameActions.updatePlayers({players}))
+    //     )
+    // );
 
-    receiveChat$ = createEffect(() =>
-        fromEventPattern<{name:string; message:string}>(
-            handler => this.gameSignalrService.chats$.subscribe(handler),
-            () => {}
-        ).pipe(
-            map(({name, message}) => GameActions.chatMessageReceived({name, message}))
-        )
-    );
+    // receiveChat$ = createEffect(() =>
+    //     fromEventPattern<{name:string; message:string}>(
+    //         handler => this.gameSignalrService.chats$.subscribe(handler),
+    //         () => {}
+    //     ).pipe(
+    //         map(({name, message}) => GameActions.chatMessageReceived({name, message}))
+    //     )
+    // );
 }

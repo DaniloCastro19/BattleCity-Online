@@ -1,8 +1,49 @@
-canvas{
+.game-container {
     display: flex;
-    margin: 0 auto;
-    background-color: black;
-    border: 1px solid whitesmoke;
-    width: 500px;
-    height: 500px;
+    flex-direction: column;
+    align-items: center;
+    font-family: 'Courier New', monospace;
+}
+
+.player-panel {
+    background: #333;
+    color: white;
+    padding: 12px;
+    border-radius: 8px;
+    margin-bottom: 10px;
+    width: 780px;
+    box-shadow: 0 4px 8px rgba(0,0,0,0.3);
+}
+
+.player-info {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 5px;
+    font-size: 18px;
+}
+
+.stats {
+    display: flex;
+    justify-content: space-around;
+    background: #222;
+    padding: 5px;
+    border-radius: 4px;
+}
+
+.heart {
+    opacity: 0.4;
+    margin: 0 2px;
+}
+
+.heart.full {
+    opacity: 1;
+    color: #ff5252;
+}
+
+
+canvas {
+    background: #2c492cf1;
+    border: 3px solid #1a5a1a;
+    border-radius: 4px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.2);
 }

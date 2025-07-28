@@ -1,68 +1,171 @@
-import { AfterViewInit, Component, ElementRef, OnDestroy, ViewChild } from '@angular/core';
-import { animationFrameScheduler, fromEvent, map, Subscription, tap, throttle, throttleTime } from 'rxjs';
+import { CommonModule } from '@angular/common';
+import { Component, ElementRef, ViewChild, AfterViewInit, OnDestroy, inject } from '@angular/core';
+import { fromEvent, Observable, Subscription } from 'rxjs';
+
+import { PlayerDirection, PlayerStatus } from '../../core/models/player.model';
+import { PlayerStore } from '../../core/store/player/player.state';
+import { CollisionService } from '../../core/services/game-canvas/collision.service';
+import { RenderingService } from '../../core/services/game-canvas/rendering.service';
+import { GameStateService } from '../../core/services/game-canvas/game-state.service';
+import { InputHandlerService } from '../../core/services/game-canvas/input-handler.service';
 
 @Component({
-  selector: 'app-game-canvas',
-  imports: [],
+  selector: 'app-game',
+  standalone: true,
+  imports: [CommonModule],
   templateUrl: './game-canvas.component.html',
   styleUrl: './game-canvas.component.scss'
+
 })
-export class GameCanvasComponent implements AfterViewInit, OnDestroy{
-
+export class GameCanvasComponent implements AfterViewInit, OnDestroy {
   @ViewChild('canvas') canvasRef!: ElementRef<HTMLCanvasElement>;
+  private ctx!: CanvasRenderingContext2D;
+  private animationId!: number;
 
-  private canvasContext!: CanvasRenderingContext2D;
-  private subs!: Subscription;
+  playerStore = inject(PlayerStore);
 
-  private tankStatus = {x:200, y:150, width:30, height:20, speed: 5};
+  private collisionService = inject(CollisionService);
+  private renderingService = inject(RenderingService);
+  private gameStateService = inject(GameStateService);
+  private inputHandlerService = inject(InputHandlerService);
+  
+  // Signal store access
+  position = this.playerStore.position;
+  direction = this.playerStore.direction;
+  status = this.playerStore.status;
+  health = this.playerStore.health;
+  score = this.playerStore.score;
+  ammo = this.playerStore.ammo;
+
 
   ngAfterViewInit(): void {
-    const canvasElement = this.canvasRef.nativeElement;
-    this.canvasContext = canvasElement.getContext('2d')!;
-    
-    this.subs = fromEvent<KeyboardEvent>(document, 'keydown')
-      .pipe(
-        throttleTime(16, animationFrameScheduler),
-        map(e => e.key),
-        tap(key => this.updateTankPosition(key))
-      )
-      .subscribe(() => this.draw());
-    
-      this.draw();
+    this.ctx = this.canvasRef.nativeElement.getContext('2d')!;
+
+    this.setupControls();
+    this.gameLoop();
   }
 
   ngOnDestroy(): void {
-    this.subs.unsubscribe();
+    cancelAnimationFrame(this.animationId);
+    this.inputHandlerService.destroy();
+
   }
-  updateTankPosition(key: string) {
-    const {x, y, width, height, speed} = this.tankStatus;
 
-    const canvas = this.canvasRef.nativeElement;
-    let newX = x, newY = y;
+  private setupControls() {
+    this.inputHandlerService.onMove((dx, dy, dir) => this.movePlayer(dx, dy, dir));
+    this.inputHandlerService.onShoot(() => this.shoot());
+    this.inputHandlerService.setupControls();
+  }
 
-    switch(key){
-      case 'ArrowUp':
-      case 'w': newY = Math.max(0, y - speed); break;
-      case 'ArrowDown':
-      case 's': newY = Math.min(canvas.height - height, y + speed); break;
-      case 'ArrowLeft':
-      case 'a': newX = Math.max(0, x - speed); break;
-      case 'ArrowRight':
-      case 'd': newX = Math.min(canvas.width - width, x + speed); break;
-      default: return;
+  private movePlayer(dx: number, dy: number, dir: PlayerDirection) {
+    const currentPosition = this.position();
+    const newX = Math.max(30, Math.min(770, currentPosition.x + dx));
+    const newY = Math.max(30, Math.min(570, currentPosition.y+ dy));
+    
+    // Verify obstacles collisions
+    if (!this.checkPlayerCollision(newX, newY)) {
+      this.playerStore.updatePosition({x: newX, y: newY});
+      this.playerStore.updateDirection(dir);
+    }
+  }
+
+  private shoot(): void {
+
+    if (this.playerStore.shoot()) {
+      const currentPosition = this.position();
+      this.gameStateService.addBullet(currentPosition.x, currentPosition.y, this.direction());
+    }
+  }
+  private checkPlayerCollision(x: number, y: number): boolean {
+    const playerBox = { x, y, width: 30, height: 30 };
+    return this.collisionService.checkCollision(
+      playerBox,
+      this.gameStateService.obstacles,
+      this.gameStateService.enemies
+    );
+  }
+
+  private gameLoop() {
+    this.update();
+    this.render();
+    this.animationId = requestAnimationFrame(() => this.gameLoop());
+  }
+
+  private update() {
+   // Update bullets position
+    this.gameStateService.updateBulletsPosition();
+    
+    // Check bullet collisions
+    for (let i = this.gameStateService.bullets.length - 1; i >= 0; i--) {
+      const bullet = this.gameStateService.bullets[i];
+      const bulletBox = { 
+        x: bullet.x - 5, 
+        y: bullet.y - 5, 
+        width: 10, 
+        height: 10 
+      };
+      
+      if (this.checkBulletCollision(bulletBox, i)) {
+        this.gameStateService.removeBullet(i);
+      }
+    }
+  }
+
+  private checkBulletCollision(
+    bulletBox: {x: number; y: number; width: number; height: number}, 
+    bulletIndex: number
+  ): boolean {
+    // Check collision with obstacles
+    for (let i = this.gameStateService.obstacles.length - 1; i >= 0; i--) {
+      const obstacle = this.gameStateService.obstacles[i];
+      const obstacleBox = {x: obstacle.x, y: obstacle.y, width: 40, height: 40};
+      
+      if (this.collisionService.isColliding(bulletBox, obstacleBox)) {
+        this.gameStateService.removeObstacle(i);
+        this.playerStore.incrementScore(50);
+        return true;
+      }
     }
 
-    this.tankStatus.x = newX;
-    this.tankStatus.y = newY;
-
+    // Check collision with enemies
+    for (let i = this.gameStateService.enemies.length - 1; i >= 0; i--) {
+      const enemy = this.gameStateService.enemies[i];
+      const enemyBox = {x: enemy.x, y: enemy.y, width: 40, height: 40};
+      
+      if (this.collisionService.isColliding(bulletBox, enemyBox)) {
+        this.gameStateService.removeEnemy(i);
+        this.playerStore.incrementScore(100);
+        return true;
+      }
+    }
+    return false;
   }
 
-  private draw(){
-    const {x,y,width, height} = this.tankStatus;
+  private render(): void {
     const canvas = this.canvasRef.nativeElement;
+    const playerPosition = this.position();
+    
+    this.renderingService.clearCanvas(this.ctx, canvas);
+    this.renderingService.drawBackground(this.ctx, canvas);
+    this.renderingService.drawObstacles(this.ctx, this.gameStateService.obstacles);
+    this.renderingService.drawEnemies(this.ctx, this.gameStateService.enemies);
+    this.renderingService.drawBullets(this.ctx, this.gameStateService.bullets);
+    this.renderingService.drawTank(this.ctx, playerPosition.x, playerPosition.y, this.direction());
+  }
 
-    this.canvasContext.clearRect(0,0, canvas.width, canvas.height);
-    this.canvasContext.fillStyle = '#0b6d03ff';
-    this.canvasContext.fillRect(x, y, width, height);
+  getStatusText(status: PlayerStatus): string {
+    return status === 'alive' ? 'Alive' : 
+           status === 'injured' ? 'Injured' : 'Dead';
+  }
+
+  getHearts(health: number): number[] {
+    const hearts = [];
+    const fullHearts = Math.floor(health / 20);
+    
+    for (let i = 0; i < 5; i++) {
+      hearts.push(i < fullHearts ? 1 : 0);
+    }
+    
+    return hearts;
   }
 }
