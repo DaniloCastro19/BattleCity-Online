@@ -3,11 +3,11 @@ export interface PlayerPosition {
     y:number;
 }
 export type PlayerDirection = 'up'|'down'|'left'|'right';
-export type PlayerStatus = 'alive' | 'injured' |'dead';
+export type PlayerStatus = 'Alive' | 'Injured' |'Dead';
 
 export interface Player {
-    userId: string;
-    health: number;
+    username: string;
+    hearts: number;
     position: PlayerPosition
     ammo:number;
     direction:PlayerDirection;
