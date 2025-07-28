@@ -7,7 +7,7 @@ import { Player } from '../../models/player.model';
 @Injectable({
   providedIn: 'root'
 })
-export class GameSignalRService {
+export class GameHubService {
   private hub: HubConnection;
   private playerRegisteredSubject = new Subject<Player>();
   private playerStateUpdatedSubject = new Subject<Player>();

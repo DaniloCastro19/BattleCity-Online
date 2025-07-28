@@ -2,14 +2,14 @@ import { inject, Injectable } from '@angular/core';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import {fromEventPattern, map, catchError, mergeMap, of, from, tap} from 'rxjs';
 import * as GameActions from './game.actions';
-import { GameSignalRService } from '../../services/signalR/game-signal-r.service';
+import { GameHubService } from '../../services/hubs/game-hub.service';
 import { Player } from '../../models/player.model';
 
 
 @Injectable()
 export class GameEffects {
     private actions$ = inject(Actions);
-    private gameSignalrService = inject(GameSignalRService);
+    private gameSignalrService = inject(GameHubService);
 
     connectGameHub$ = createEffect(() =>
         this.actions$.pipe(

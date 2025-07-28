@@ -6,7 +6,7 @@ import {environment} from '../../../../environments/environment.development'
 @Injectable({
   providedIn: 'root'
 })
-export class PlayerSignalrService {
+export class PlayerHubService {
   private readonly hubConnection: HubConnection;
 
   constructor() {
