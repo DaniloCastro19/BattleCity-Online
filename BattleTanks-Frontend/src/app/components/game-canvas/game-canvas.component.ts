@@ -33,7 +33,7 @@ export class GameCanvasComponent implements AfterViewInit, OnDestroy {
   position = this.playerStore.position;
   direction = this.playerStore.direction;
   status = this.playerStore.status;
-  health = this.playerStore.health;
+  hearts = this.playerStore.hearts;
   score = this.playerStore.score;
   ammo = this.playerStore.ammo;
 
@@ -153,19 +153,7 @@ export class GameCanvasComponent implements AfterViewInit, OnDestroy {
     this.renderingService.drawTank(this.ctx, playerPosition.x, playerPosition.y, this.direction());
   }
 
-  getStatusText(status: PlayerStatus): string {
-    return status === 'alive' ? 'Alive' : 
-           status === 'injured' ? 'Injured' : 'Dead';
-  }
-
-  getHearts(health: number): number[] {
-    const hearts = [];
-    const fullHearts = Math.floor(health / 20);
-    
-    for (let i = 0; i < 5; i++) {
-      hearts.push(i < fullHearts ? 1 : 0);
-    }
-    
-    return hearts;
+  getHearts(hearths: number): number[] {
+    return Array(5).fill(0).map((_, i) => i < hearths ? 1:0); 
   }
 }

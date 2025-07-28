@@ -7,11 +7,11 @@ interface PlayerState {
 
 export const initialPlayerState: PlayerState = {
   player: {
-      userId: 'Guest',
+      username: 'Guest',
       position: { x: 400, y: 300 },
       direction: 'up',
-      status: 'alive',
-      health: 100,
+      status: 'Alive',
+      hearts: 5,
       score: 0,
       ammo: 20,
   }
@@ -25,7 +25,7 @@ export const PlayerStore = signalStore(
     position:  computed(() => player().position),
     direction: computed(() => player().direction),
     status: computed(() => player().status),
-    health: computed(() => player().health),
+    hearts: computed(() => player().hearts),
     score: computed(() => player().score),
     ammo: computed(() => player().ammo)
   })),
@@ -64,6 +64,26 @@ export const PlayerStore = signalStore(
         }
       }));
     },
+    tankDamage(damage: number){
 
+      const currenHearths = store.player().hearts
+      const newHearths = Math.max(0, currenHearths - damage);
+
+      let newStatus:PlayerStatus;
+      if(newHearths >=4){
+        newStatus = 'Alive';
+      }else if(newHearths >= 1){
+        newStatus = 'Injured';
+      }else {
+        newStatus = 'Dead';
+      }
+      patchState(store, state => ({
+        player: {
+          ...state.player,
+          hearts: newHearths,
+          status: newStatus
+        }
+      }));
+    },
   }))
 );
