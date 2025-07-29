@@ -13,7 +13,7 @@ public static class PasswordHelper
         var hash = hmac.ComputeHash(Encoding.UTF8.GetBytes(password));
 
         return (
-            Hask: Convert.ToBase64String(hash),
+            Hash: Convert.ToBase64String(hash),
             Salt: Convert.ToBase64String(salt)
         );
     }
