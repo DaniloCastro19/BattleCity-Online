@@ -1,3 +1,4 @@
+using System.Security.Claims;
 using System.Text;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
@@ -105,6 +106,47 @@ app.MapPost("/api/auth/login", async (UserLoginDTO dto, AppDbContext context, IC
     var token = PasswordHelper.GenerateJwtToken(user, config);
     return Results.Ok(new { token });
 });
+
+// Room Controllers
+app.MapPost("/api/rooms", async (CreateRoomDTO dto, AppDbContext context, HttpContext http) =>
+{
+    var userId = http.User.FindFirstValue(ClaimTypes.NameIdentifier);
+    if (userId == null) return Results.Unauthorized();
+
+    var room = new GameRoom
+    {
+        Name = dto.name,
+        HostId = Guid.Parse(userId),
+        MaxPlayers = dto.maxPlayers
+    };
+
+    context.GameRooms.Add(room);
+
+    await context.SaveChangesAsync();
+
+    return Results.Created();
+})
+.RequireAuthorization()
+.WithOpenApi();
+
+app.MapPost("/api/rooms/{roomId}/join", async (Guid roomId, AppDbContext context, HttpContext http) =>
+{
+    var userId = Guid.Parse(http.User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+    var room = await context.GameRooms.FirstOrDefaultAsync(room => room.RoomId == roomId);
+
+    if (room == null) return Results.NotFound("Room not found");
+
+    if (room.Status != RoomStatus.Waiting) return Results.Conflict("Room not waiting for players");
+
+    if (room.CurrentPlayers >= room.MaxPlayers) return Results.Conflict("Room is full");
+
+    room.CurrentPlayers++;
+    await context.SaveChangesAsync();
+
+    return Results.Ok(new { Message = "Joined room successfully" });
+})
+.RequireAuthorization()
+.WithOpenApi();
 
 
 app.UseAuthentication();
