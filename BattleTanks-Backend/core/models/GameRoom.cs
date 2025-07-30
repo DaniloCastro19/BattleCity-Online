@@ -1,18 +1,23 @@
-
+using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
 
 public class GameRoom
 {
+
+    [Key]
     public Guid RoomId { get; set; }
+
+    [Required]
     public required string Name { get; set; }
+
+    [ForeignKey("User")]
     public required Guid HostId { get; set; }
-    public required int MaxPlayers { get; set; } = 4;
-    public required int CurrentPlayers { get; set; } = 1;
-    public required RoomStatus Status { get; set; } =  RoomStatus.Waiting;
 
-}
+    [Range(2,8)]
+    public int MaxPlayers { get; set; } = 4;
 
-public enum RoomStatus
-{
-    Waiting, // Waiting for players to join (not started yet)
-    Started, // Match in progress
+    public int CurrentPlayers { get; set; } = 1;
+
+    public RoomStatus Status { get; set; } = RoomStatus.Waiting;
+
 }

@@ -78,7 +78,8 @@ if (app.Environment.IsDevelopment())
     app.UseSwagger();
     app.UseSwaggerUI();
 }
-// Auth Controller
+
+// Auth Controllers
 app.MapPost("/api/auth/register", async (UserRegisterDTO dto, AppDbContext context) =>
 {
     if (await context.Users.AnyAsync(user => user.Username == dto.username)) return Results.Conflict("User Already exist");
@@ -88,13 +89,22 @@ app.MapPost("/api/auth/register", async (UserRegisterDTO dto, AppDbContext conte
         Username = dto.username,
         Email = dto.email,
         PasswordHash = hash,
-        PassworSalt = salt,
+        PasswordSalt = salt,
     };
     context.Users.Add(user);
     await context.SaveChangesAsync();
 
     return Results.Created();
-}); 
+});
+
+app.MapPost("/api/auth/login", async (UserLoginDTO dto, AppDbContext context, IConfiguration config) =>
+{
+    var user = await context.Users.FirstOrDefaultAsync(user => user.Email == dto.email);
+    if (user == null || !PasswordHelper.VerifyPassword(dto.password, user.PasswordHash, user.PasswordSalt)) return Results.Unauthorized();
+
+    var token = PasswordHelper.GenerateJwtToken(user, config);
+    return Results.Ok(new { token });
+});
 
 
 app.UseAuthentication();

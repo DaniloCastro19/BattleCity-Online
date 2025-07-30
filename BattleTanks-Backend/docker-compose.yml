@@ -4,9 +4,9 @@ services:
     image: postgres:17.5
     container_name: battle-tanks-db
     environment:
-      POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: postgres
-      POSTGRES_DB: battletanks
+      POSTGRES_USER: dansensei
+      POSTGRES_PASSWORD: dansensei19
+      POSTGRES_DB: battlecity
     ports:
       - "5432:5432"
     volumes:
