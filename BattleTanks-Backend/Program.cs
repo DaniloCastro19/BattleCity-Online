@@ -1,8 +1,64 @@
+using System.Security.Claims;
+using System.Text;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.IdentityModel.Tokens;
+using Microsoft.OpenApi.Models;
+
 var builder = WebApplication.CreateBuilder(args);
+
+// DB Configuration
+builder.Services.AddDbContext<AppDbContext>(options =>
+    options.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection")));
+
+// JWT Config
+var jwtSettings = builder.Configuration.GetSection("JwtSettings");
+var key = Encoding.ASCII.GetBytes(jwtSettings["Secret"]!);
+
+builder.Services.AddAuthentication(options =>
+{
+    options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
+}).AddJwtBearer(options =>
+{
+    options.TokenValidationParameters = new TokenValidationParameters
+    {
+        ValidateIssuerSigningKey = true,
+        IssuerSigningKey = new SymmetricSecurityKey(key),
+        ValidateIssuer = true,
+        ValidIssuer = jwtSettings["Issuer"],
+        ValidateAudience = true,
+        ValidAudience = jwtSettings["Audience"],
+        ValidateLifetime = true
+    };
+});
 
 // Add services to the container.
 builder.Services.AddEndpointsApiExplorer();
-builder.Services.AddSwaggerGen();
+builder.Services.AddSwaggerGen(config =>
+{
+    config.SwaggerDoc("v1", new OpenApiInfo { Title = "BattleCity API", Version = "v1" });
+    config.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
+    {
+        Description = "JWT Authorization header",
+        Type = SecuritySchemeType.Http,
+        Scheme = "bearer"
+    });
+
+    config.AddSecurityRequirement(new OpenApiSecurityRequirement
+    {
+        {
+            new OpenApiSecurityScheme {
+                Reference = new OpenApiReference
+                {
+                    Type = ReferenceType.SecurityScheme,
+                     Id = "Bearer"
+                }
+            },
+            new string[]{}
+        }
+    });
+});
+
 builder.Services.AddControllers();
 builder.Services.AddSignalR();
 builder.Services.AddCors(options =>
@@ -23,6 +79,78 @@ if (app.Environment.IsDevelopment())
     app.UseSwagger();
     app.UseSwaggerUI();
 }
+
+// Auth Controllers
+app.MapPost("/api/auth/register", async (UserRegisterDTO dto, AppDbContext context) =>
+{
+    if (await context.Users.AnyAsync(user => user.Username == dto.username)) return Results.Conflict("User Already exist");
+    var (hash, salt) = PasswordHelper.CreatePasswordHash(dto.password);
+    var user = new User
+    {
+        Username = dto.username,
+        Email = dto.email,
+        PasswordHash = hash,
+        PasswordSalt = salt,
+    };
+    context.Users.Add(user);
+    await context.SaveChangesAsync();
+
+    return Results.Created();
+});
+
+app.MapPost("/api/auth/login", async (UserLoginDTO dto, AppDbContext context, IConfiguration config) =>
+{
+    var user = await context.Users.FirstOrDefaultAsync(user => user.Email == dto.email);
+    if (user == null || !PasswordHelper.VerifyPassword(dto.password, user.PasswordHash, user.PasswordSalt)) return Results.Unauthorized();
+
+    var token = PasswordHelper.GenerateJwtToken(user, config);
+    return Results.Ok(new { token });
+});
+
+// Room Controllers
+app.MapPost("/api/rooms", async (CreateRoomDTO dto, AppDbContext context, HttpContext http) =>
+{
+    var userId = http.User.FindFirstValue(ClaimTypes.NameIdentifier);
+    if (userId == null) return Results.Unauthorized();
+
+    var room = new GameRoom
+    {
+        Name = dto.name,
+        HostId = Guid.Parse(userId),
+        MaxPlayers = dto.maxPlayers
+    };
+
+    context.GameRooms.Add(room);
+
+    await context.SaveChangesAsync();
+
+    return Results.Created();
+})
+.RequireAuthorization()
+.WithOpenApi();
+
+app.MapPost("/api/rooms/{roomId}/join", async (Guid roomId, AppDbContext context, HttpContext http) =>
+{
+    var userId = Guid.Parse(http.User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+    var room = await context.GameRooms.FirstOrDefaultAsync(room => room.RoomId == roomId);
+
+    if (room == null) return Results.NotFound("Room not found");
+
+    if (room.Status != RoomStatus.Waiting) return Results.Conflict("Room not waiting for players");
+
+    if (room.CurrentPlayers >= room.MaxPlayers) return Results.Conflict("Room is full");
+
+    room.CurrentPlayers++;
+    await context.SaveChangesAsync();
+
+    return Results.Ok(new { Message = "Joined room successfully" });
+})
+.RequireAuthorization()
+.WithOpenApi();
+
+
+app.UseAuthentication();
+app.UseAuthorization();
 
 app.UseCors("CorsPolicy");
 app.UseHttpsRedirection();
