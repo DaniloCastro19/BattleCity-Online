@@ -1,4 +1,4 @@
-import { Component, OnInit, signal } from '@angular/core';
+import { Component, OnDestroy, OnInit, signal } from '@angular/core';
 import { FormControl, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { AsyncPipe } from '@angular/common';
 import { Router } from '@angular/router';
@@ -6,9 +6,11 @@ import { AppState } from '../../core/store/app.state';
 import { Store } from '@ngrx/store';
 import { connectToGameHub, sendChatMessage, joinGame} from '../../core/store/game/game.actions';
 import { selectAllGamePlayers, selectGameJoined } from '../../core/store/game/game.selectors';
-import { Observable, take } from 'rxjs';
+import { Observable, Subscription, take } from 'rxjs';
 import { Player } from '../../core/models/player.model';
 import { ChatMessage } from '../../core/models/chat-message.model';
+import { Room } from '../../core/models/room-model';
+import { WaitingRoomService } from '../../core/services/waiting-room/waiting-room.service';
 
 @Component({
   selector: 'app-waiting-room',
@@ -16,53 +18,58 @@ import { ChatMessage } from '../../core/models/chat-message.model';
   templateUrl: './waiting-room.component.html',
   styleUrl: './waiting-room.component.scss'
 })
-export class WaitingRoomComponent implements OnInit{
-  playerForm: FormGroup;
-  chatForm: FormGroup;
-  name: FormControl;
-  newMessage: FormControl;
-  chatMessages$!: Observable<ChatMessage[]>;
-  players$!: Observable<Player[]>;
-  joined$!: Observable<any>;
-  
-  constructor(private store: Store<AppState>, private router: Router) {
-    this.players$ = this.store.select(selectAllGamePlayers);
-    this.chatMessages$ = this.store.select(state => state.game.chatMessages);
-    this.joined$ = this.store.select(selectGameJoined);
+export class WaitingRoomComponent implements OnInit, OnDestroy{
 
-    this.name = new FormControl('', Validators.required)
-    this.playerForm = new FormGroup({
-      name: this.name,
-    });
-    this.newMessage = new FormControl('', Validators.required)
-    this.chatForm = new FormGroup({
-      newMessage: this.newMessage,
-    });
+  rooms: Room[] = [];
+  newRoomName: string = '';
+  maxPlayers: number = 4;
+  errorMessage: string = '';
+  roomSub!: Subscription;
 
+  // Pagination variables
+  currentPage: number = 1;
+  pageSize: number = 10;
+  totalCount: number = 0;
+  totalPages: number = 0;
 
+  constructor(private roomService: WaitingRoomService, private router: Router) {
   }
 
   ngOnInit(): void {
-    this.store.dispatch(connectToGameHub());
+    this.loadRooms();
   }
 
-  sendChat(){
-    if (!this.joined$) return;
-    this.store.dispatch(sendChatMessage({name: this.name.value, message: this.newMessage.value}));
-    this.newMessage.setValue('');
-  }
-  
-  joinGame(): void{
-    this.store.dispatch(joinGame({name: this.name.value}));
+  ngOnDestroy(): void {
+    this.roomSub.unsubscribe();
   }
 
-  startGame(): void{
-    this.players$.pipe(take(1)).subscribe(players =>{
-    if (players.length){
-      this.router.navigateByUrl('/game')
-    }else{
-      console.warn("At least one player must join.");
+  loadRooms(): void {
+    this.roomSub = this.roomService.getRooms(this.currentPage, this.pageSize).subscribe({
+      next: (response) => {
+        this.rooms = response.items;
+      }
+    });
+  }
+
+  goToPage(page: number): void {
+    if (page < 1 || page > this.totalPages) return;
+    this.currentPage = page;
+    this.loadRooms();
+  }
+
+  nextPage(): void {
+    if (this.currentPage < this.totalPages){
+      this.currentPage++;
+      this.loadRooms();
     }
-    })
   }
+
+  prevPage(): void {
+    if (this.currentPage > 1){
+      this.currentPage--;
+      this.loadRooms();
+    }
+  }
+
+
 }

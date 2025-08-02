@@ -1,4 +1,12 @@
-<form [formGroup]="playerForm" (ngSubmit)="joinGame()" >
+
+<!-- TODO: Paginated Component -->
+<div class="pagination-controls">
+    <button class="prev-btn" (click)="prevPage()">Previous</button>
+    <button></button>
+</div>
+
+
+<!-- <form [formGroup]="playerForm" (ngSubmit)="joinGame()" >
     <h1>Waiting Room</h1>
     <input type="text"
         formControlName="name" 
@@ -7,18 +15,18 @@
     @if (!(joined$ | async)) {
         <button [disabled]="playerForm.controls['name'].invalid" type="submit" name="name">Join Game</button>
     }
-</form>
+</form> -->
 
-
+<!-- 
 <section class="players-connected-section">
     <h2>Connected Players</h2>
     <ul>
-        <!-- @for (player of players$ | async; track player.name) {
+        < @for (player of players$ | async; track player.name) {
             <li>{{player.name}}</li>
         } -->
-    </ul>
-</section>
-
+    <!-- </ul> -->
+<!-- </section> -->
+<!-- 
 @if (joined$ | async) {
     <div class="chat">
         <h2>Chat</h2>
@@ -35,4 +43,4 @@
     </div>
 }
 
-<button (click)="startGame()" [disabled]="!(joined$ | async)">Start Game</button>
+<button (click)="startGame()" [disabled]="!(joined$ | async)">Start Game</button> -->

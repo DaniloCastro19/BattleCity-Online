@@ -11,7 +11,7 @@ export class AuthService {
 
   private apiUrl = `${environment.API_URL}/api/auth`;
 
-  constructor(private httpClient: HttpClient, private router: Router) { }
+  constructor(private httpClient: HttpClient) { }
 
   register(body:Register): Observable<any>{
     return this.httpClient.post(`${this.apiUrl}/register`, body)
