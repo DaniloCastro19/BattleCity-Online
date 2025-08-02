@@ -1,8 +1,8 @@
 export interface Room {
     id:string;
     name:string;
-    hostId:string;
+    hostName:string;
     maxPlayers:number;
-    currentPlayer:number;
+    currentPlayers:number;
     status: string;
 }

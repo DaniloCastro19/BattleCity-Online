@@ -1,10 +1,67 @@
 
 <!-- TODO: Paginated Component -->
-<div class="pagination-controls">
-    <button class="prev-btn" (click)="prevPage()">Previous</button>
-    <button></button>
+<div class="rooms-list">
+
+    <h3>Rooms online</h3>
+
+    <!-- Error messages  -->
+    @if (errorMessage){
+        <div class="error-alert">
+            {{errorMessage}}
+        </div>
+    }
+
+    <div class="page-selector">
+        <label class="">Rooms per pages:</label>
+        <select class="page-selector-form" 
+                [(ngModel)]="pageSize">
+            <option value="1">1</option>
+            <option value="2">2</option>
+            <option value="3">3</option>
+            <option value="4">4</option>
+            <option value="5">5</option>
+            <option value="6">6</option>
+            <option value="7">7</option>
+            <option value="8">8</option>
+            <option value="9">9</option>
+            <option value="10" selected>10</option>
+        </select>
+    </div>
+
+    <div class="list-group">
+        @if (rooms$ | async; as rooms) {
+            @for (room of rooms; track room.id) {
+                <div class="room-card">
+                    <h5 class="room-name">{{room.name}}</h5>
+                    <span class="room-players"><strong>Players:</strong> {{room.currentPlayers || "0"}}/{{room.maxPlayers}}</span>
+                    <span class="room-host">Host: {{room.hostName}}</span>
+                    <button class="join-btn">Join</button>
+                </div>
+            }
+        }
+        
+    </div>
+
+    <!-- <div class="pagination-controls">
+        <button class="prev-btn" (click)="prevPage()" [disabled]="currentPage == 1">
+            Prev
+        </button>
+        <div>
+            <span class="n-pages">Page {{currentPage}} of {{totalPages}}</span>
+    </div>
+    
+        <button class="next-btn" (click)="nextPage()" [disabled]="currentPage == totalPages">
+            Next
+        </button>
+    </div> -->
+
+
+
 </div>
 
+
+
+          <!-- (change)="currentPage = 1; loadRooms()"> -->
 
 <!-- <form [formGroup]="playerForm" (ngSubmit)="joinGame()" >
     <h1>Waiting Room</h1>

@@ -1,10 +1,11 @@
 import { Routes } from '@angular/router';
 import { GameCanvasComponent } from './components/game-canvas/game-canvas.component';
+import { RegisterComponent } from './components/register/register.component';
 
 export const routes: Routes = [
     {
         path: '',
-        redirectTo: 'game',
+        redirectTo: 'register',
         pathMatch: 'full'
     },
     {
@@ -14,5 +15,9 @@ export const routes: Routes = [
     {
         path: 'game',
         component: GameCanvasComponent
+    },
+    {
+        path: 'register',
+        component: RegisterComponent
     }
 ];

@@ -131,18 +131,25 @@ app.MapGet("/api/rooms", async (
         .Skip((page - 1) * pageSize)
         .Take(pageSize)
         .ToListAsync();
-
+    var totalPages = (int)Math.Ceiling(totalCount / (double)pageSize); 
     // DTO Mapping 
     var response = rooms.Select(room => new RoomsResponseDTO(
         room.RoomId,
         room.Name,
-        room.HostId,
+        room.HostName,
         room.MaxPlayers,
         room.CurrentPlayers,
         room.Status
     )).ToList();
 
-    return Results.Ok(response);
+    return Results.Ok(new
+    {
+        page,
+        pageSize,
+        totalCount,
+        totalPages,
+        rooms = response
+    });
 });
 
 
@@ -150,11 +157,13 @@ app.MapPost("/api/rooms", async (CreateRoomDTO dto, AppDbContext context, HttpCo
 {
     var userId = http.User.FindFirstValue(ClaimTypes.NameIdentifier);
     if (userId == null) return Results.Unauthorized();
+    var userUid = Guid.Parse(userId);
+    var user = await context.Users.FirstOrDefaultAsync(user => user.UserId == userUid);
 
     var room = new GameRoom
     {
         Name = dto.name,
-        HostId = Guid.Parse(userId),
+        HostName = user.Username,
         MaxPlayers = dto.maxPlayers
     };
 

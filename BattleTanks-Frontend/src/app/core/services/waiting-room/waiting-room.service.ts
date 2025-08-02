@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { environment } from '../../../../environments/environment.development';
 import { HttpClient, HttpHeaders, HttpParams, ɵHttpInterceptingHandler } from '@angular/common/http';
 import { Observable, tap } from 'rxjs';
-import { PaginatedResponse } from '../../models/pagination.models';
+import { PaginatedRoomResponse } from '../../models/pagination.models';
 import { Room } from '../../models/room-model';
 
 
@@ -20,15 +20,15 @@ export class WaitingRoomService {
     return new HttpHeaders().set('Authorization', `Bearer ${token}`);
   }
 
-  getRooms(page: number = 1, pageSize: number = 10): Observable<PaginatedResponse<Room>>{
+  getRooms(page: number = 1, pageSize: number = 10): Observable<PaginatedRoomResponse>{
     let params = new HttpParams()
     .set('page', page.toString())
     .set('pageSize', pageSize.toString());
 
-    return this.httpClient.get<PaginatedResponse<Room>>(`${this.apiUrl}`, {params: params})
+    return this.httpClient.get<PaginatedRoomResponse>(`${this.apiUrl}`, {params: params})
     .pipe(
       tap({
-          next: () => {
+          next: (response) => {
             console.log("Rooms retrieved");
           },
           error: (error) => {

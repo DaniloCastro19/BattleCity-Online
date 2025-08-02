@@ -3,7 +3,7 @@ public record CreateRoomDTO(string name, int maxPlayers);
 public record RoomsResponseDTO(
     Guid roomId,
     string name,
-    Guid hostId,
+    string hostName,
     int maxPlayers,
     int currentPlayers,
     RoomStatus status

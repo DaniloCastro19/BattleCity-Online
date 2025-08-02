@@ -1,5 +1,7 @@
-export interface PaginatedResponse<T> {
-    items: T[];
+import { Room } from "./room-model";
+
+export interface PaginatedRoomResponse {
+    rooms: Room[];
     currenPage: number;
     pageSize: number;
     totalPages: number;

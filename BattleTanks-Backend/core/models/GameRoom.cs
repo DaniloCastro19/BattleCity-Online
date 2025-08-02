@@ -11,7 +11,7 @@ public class GameRoom
     public required string Name { get; set; }
 
     [ForeignKey("User")]
-    public required Guid HostId { get; set; }
+    public required string HostName { get; set; }
 
     [Range(2,8)]
     public int MaxPlayers { get; set; } = 4;
