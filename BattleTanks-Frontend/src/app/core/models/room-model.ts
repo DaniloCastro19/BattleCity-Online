@@ -1,5 +1,5 @@
 export interface Room {
-    id:string;
+    roomId:string;
     name:string;
     hostName:string;
     maxPlayers:number;

@@ -30,12 +30,12 @@
 
     <div class="list-group">
         @if (rooms$ | async; as rooms) {
-            @for (room of rooms; track room.id) {
+            @for (room of rooms; track room.roomId) {
                 <div class="room-card">
                     <h5 class="room-name">{{room.name}}</h5>
                     <span class="room-players"><strong>Players:</strong> {{room.currentPlayers || "0"}}/{{room.maxPlayers}}</span>
                     <span class="room-host">Host: {{room.hostName}}</span>
-                    <button class="join-btn">Join</button>
+                    <button class="join-btn" (click)="joinRoom(room.roomId)">Join</button>
                 </div>
             }
         }

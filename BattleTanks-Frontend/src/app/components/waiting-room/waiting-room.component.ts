@@ -97,6 +97,7 @@ export class WaitingRoomComponent implements OnInit{
 
   joinRoom(roomId: string): void {
 
+    console.log(roomId);
     this.roomService.joinRoom(roomId).subscribe({
       next: () => {
         this.router.navigateByUrl("/game");
