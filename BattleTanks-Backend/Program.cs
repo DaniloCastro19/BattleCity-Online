@@ -114,7 +114,6 @@ app.MapGet("/api/rooms", async (
     AppDbContext context,
     [FromQuery] int page,
     [FromQuery] int pageSize=1
-    // [FromQuery] RoomStatus? status=null
     ) =>
 {
     int PAGINATION_LIMIT = 10;
