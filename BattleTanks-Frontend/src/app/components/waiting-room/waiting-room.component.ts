@@ -18,13 +18,12 @@ import { WaitingRoomService } from '../../core/services/waiting-room/waiting-roo
   templateUrl: './waiting-room.component.html',
   styleUrl: './waiting-room.component.scss'
 })
-export class WaitingRoomComponent implements OnInit, OnDestroy{
+export class WaitingRoomComponent implements OnInit{
 
   rooms$!:Observable<any[]>;
   newRoomName: string = '';
   maxPlayers: number = 4;
   errorMessage: string = '';
-  roomSub!: Subscription;
 
   // Pagination variables
   currentPage: number = 1;
@@ -33,20 +32,15 @@ export class WaitingRoomComponent implements OnInit, OnDestroy{
   totalPages: number = 0;
 
   constructor(private roomService: WaitingRoomService, private router: Router) {
+
+  }
+
+  ngOnInit(): void {
     this.loadRooms();
     console.log(this.rooms$);
   }
 
-  ngOnInit(): void {
-    // console.log(this.rooms);
 
-    // this.loadRooms();
-    // console.log(this.rooms);
-  }
-
-  ngOnDestroy(): void {
-    // this.roomSub.unsubscribe();
-  }
 
   loadRooms(): void {
     this.rooms$ = this.roomService.getRooms(this.currentPage, this.pageSize).pipe(
@@ -60,25 +54,25 @@ export class WaitingRoomComponent implements OnInit, OnDestroy{
     );
   }
 
-  // goToPage(page: number): void {
-  //   if (page < 1 || page > this.totalPages) return;
-  //   this.currentPage = page;
-  //   // this.loadRooms();
-  // }
+  goToPage(page: number): void {
+    if (page < 1 || page > this.totalPages) return;
+    this.currentPage = page;
+    this.loadRooms();
+  }
 
-  // nextPage(): void {
-  //   if (this.currentPage < this.totalPages){
-  //     this.currentPage++;
-  //     this.loadRooms();
-  //   }
-  // }
+  nextPage(): void {
+    if (this.currentPage < this.totalPages){
+      this.currentPage++;
+      this.loadRooms();
+    }
+  }
 
-  // prevPage(): void {
-  //   if (this.currentPage > 1){
-  //     this.currentPage--;
-  //     this.loadRooms();
-  //   }
-  // }
+  prevPage(): void {
+    if (this.currentPage > 1){
+      this.currentPage--;
+      this.loadRooms();
+    }
+  }
 
 
 }
