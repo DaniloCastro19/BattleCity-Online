@@ -6,3 +6,9 @@ export interface Room {
     currentPlayers:number;
     status: string;
 }
+
+export interface CreateRoom{
+    name:string;
+    maxPlayers:number;
+    
+}

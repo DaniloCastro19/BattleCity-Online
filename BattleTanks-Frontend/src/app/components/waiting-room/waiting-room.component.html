@@ -58,46 +58,30 @@
 
 
 </div>
-
-
-
-          <!-- (change)="currentPage = 1; loadRooms()"> -->
-
-<!-- <form [formGroup]="playerForm" (ngSubmit)="joinGame()" >
-    <h1>Waiting Room</h1>
-    <input type="text"
-        formControlName="name" 
-        placeholder="Write your name"
-        >
-    @if (!(joined$ | async)) {
-        <button [disabled]="playerForm.controls['name'].invalid" type="submit" name="name">Join Game</button>
-    }
-</form> -->
-
-<!-- 
-<section class="players-connected-section">
-    <h2>Connected Players</h2>
-    <ul>
-        < @for (player of players$ | async; track player.name) {
-            <li>{{player.name}}</li>
-        } -->
-    <!-- </ul> -->
-<!-- </section> -->
-<!-- 
-@if (joined$ | async) {
-    <div class="chat">
-        <h2>Chat</h2>
-        <form [formGroup]="chatForm" (ngSubmit)="sendChat()" >
-            <input type="text" formControlName="newMessage" placeholder="Write a message">
-            <button>Send</button>
-        </form>
-
-        @for (msg of chatMessages$ | async; track msg.name) {
-            <div>
-                <strong>{{msg.name}}:</strong> {{msg.message}}
-            </div>
-        }
+  <!-- Create room -->
+  <div class="create-container">
+    <h4>Crear Nueva Sala</h4>
+    <div class="card-body">
+          <input 
+            type="text" 
+            [(ngModel)]="newRoomName" 
+            placeholder="Room name"
+          >
+        <div class="maxPlayer-selector">
+          <select [(ngModel)]="maxPlayers">
+            <option value="2">2 players</option>
+            <option value="3">3 Players</option>
+            <option value="4" selected>4 Players</option>
+          </select>
+        </div>
+        <button 
+            class="createRoom-btn" 
+            (click)="createRoom()"
+            [disabled]="!newRoomName.trim()"
+            >
+            Crear Sala
+        </button>
     </div>
-}
+  </div>
 
-<button (click)="startGame()" [disabled]="!(joined$ | async)">Start Game</button> -->
+  
