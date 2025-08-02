@@ -1,17 +1,17 @@
-import { Component } from '@angular/core';
+import { Component, OnDestroy } from '@angular/core';
 import { AuthService } from '../../core/services/auth/auth.service';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Title } from '@angular/platform-browser';
 import { Subscription } from 'rxjs';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { Register } from '../../core/models/auth.models';
 @Component({
   selector: 'app-register',
-  imports: [ReactiveFormsModule],
+  imports: [ReactiveFormsModule, RouterLink],
   templateUrl: './register.component.html',
   styleUrl: './register.component.scss'
 })
-export class RegisterComponent {
+export class RegisterComponent implements OnDestroy {
 
   registerForm!: FormGroup;
   username!: FormControl;
@@ -34,6 +34,11 @@ export class RegisterComponent {
 
   }
 
+  ngOnDestroy(): void {
+    if(this.register$){
+      this.register$.unsubscribe();
+    }
+  }
 
   submitRegister(): void{
     if (this.registerForm.invalid) return;
@@ -48,7 +53,7 @@ export class RegisterComponent {
       next: (response) => {
         console.log("User created succesfully");
         this.registerForm.reset();
-        // TODO: Login redirection
+          this.router.navigateByUrl("/login");
       },
       error: (e:any) => console.log(e)
     });

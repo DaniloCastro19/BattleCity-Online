@@ -34,6 +34,7 @@ export class AuthService {
     .pipe(
       tap({
           next: (response: any) => {
+            console.log(response);
             if (response.token){
               localStorage.setItem('auth_token', response.token);
               console.log("User logged succesfully");
