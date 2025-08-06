@@ -4,7 +4,7 @@ using Microsoft.AspNetCore.SignalR;
 public class GameHub : Hub
 {
     public static readonly ConcurrentDictionary<string, PlayerState> _players = new ConcurrentDictionary<string, PlayerState>();
-    private const string GameRoom = "BattleCityRoomMark1"; //TODO: Should be customized 
+    private const string GameRoom = "BattleCityRoomMark1";
 
     public override async Task OnConnectedAsync()
     {

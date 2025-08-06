@@ -8,6 +8,7 @@ import { CollisionService } from '../../core/services/game-canvas/collision.serv
 import { RenderingService } from '../../core/services/game-canvas/rendering.service';
 import { GameStateService } from '../../core/services/game-canvas/game-state.service';
 import { InputHandlerService } from '../../core/services/game-canvas/input-handler.service';
+import { GameHubService } from '../../core/services/hubs/game-hub.service';
 
 @Component({
   selector: 'app-game',
@@ -27,6 +28,8 @@ export class GameCanvasComponent implements AfterViewInit, OnDestroy {
   private collisionService = inject(CollisionService);
   private renderingService = inject(RenderingService);
   private gameStateService = inject(GameStateService);
+  private gameHubService = inject(GameHubService);
+
   private inputHandlerService = inject(InputHandlerService);
   
   // Signal store access
@@ -40,7 +43,7 @@ export class GameCanvasComponent implements AfterViewInit, OnDestroy {
 
   ngAfterViewInit(): void {
     this.ctx = this.canvasRef.nativeElement.getContext('2d')!;
-
+    this.gameHubService.connect();
     this.setupControls();
     this.gameLoop();
   }
