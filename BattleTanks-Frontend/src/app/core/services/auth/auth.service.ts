@@ -1,0 +1,65 @@
+import { Injectable } from '@angular/core';
+import { environment } from '../../../../environments/environment.development';
+import { HttpClient } from '@angular/common/http';
+import { Router } from '@angular/router';
+import { Observable, tap } from 'rxjs';
+import { Login, Register } from '../../models/auth.models';
+@Injectable({
+  providedIn: 'root'
+})
+export class AuthService {
+
+  private apiUrl = `${environment.API_URL}/api/auth`;
+
+  constructor(private httpClient: HttpClient) { }
+
+  register(body:Register): Observable<any>{
+    return this.httpClient.post(`${this.apiUrl}/register`, body)
+    .pipe(
+      tap({
+          next: () => {
+            console.log("User created");
+          },
+          error: (error) => {
+            console.error('Registration error');
+            throw error;
+          }
+        }
+      )
+    );
+  }
+
+  login(body: Login): Observable<any> {
+    return this.httpClient.post(`${this.apiUrl}/login`, body)
+    .pipe(
+      tap({
+          next: (response: any) => {
+            console.log(response);
+            if (response.token){
+              localStorage.setItem('auth_token', response.token);
+              console.log("User logged succesfully");
+            }
+          },
+          error: (error) => {
+            console.error('Login error');
+            throw error;
+          }
+        }
+      )
+    );
+  }
+
+  logout(): void {
+    localStorage.removeItem('auth_token');
+    // TODO: Redirection
+  }
+
+  getToken(): string | null {
+    return localStorage.getItem('auth_token');
+  }
+
+  isLoggedIn(): boolean {
+    return this.getToken() !== null;
+  }
+
+}

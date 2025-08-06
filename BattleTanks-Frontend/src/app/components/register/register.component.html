@@ -1,0 +1,11 @@
+
+<h1>Register</h1>
+<form [formGroup]="registerForm" (ngSubmit)="submitRegister()">
+    <input type="text" placeholder="Enter username" formControlName="username">
+    <input type="email" placeholder="Enter email" formControlName="email">
+    <input type="password" placeholder="Enter password" formControlName="password">
+
+    <button>send</button>
+</form>
+
+<a routerLink="/login">Already regitered? Log in Here!</a>

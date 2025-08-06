@@ -1,38 +1,87 @@
-<form [formGroup]="playerForm" (ngSubmit)="joinGame()" >
-    <h1>Waiting Room</h1>
-    <input type="text"
-        formControlName="name" 
-        placeholder="Write your name"
-        >
-    @if (!(joined$ | async)) {
-        <button [disabled]="playerForm.controls['name'].invalid" type="submit" name="name">Join Game</button>
+
+<!-- TODO: Paginated Component -->
+<div class="rooms-list">
+
+    <h3>Rooms online</h3>
+
+    <!-- Error messages  -->
+    @if (errorMessage){
+        <div class="error-alert">
+            {{errorMessage}}
+        </div>
     }
-</form>
 
-
-<section class="players-connected-section">
-    <h2>Connected Players</h2>
-    <ul>
-        <!-- @for (player of players$ | async; track player.name) {
-            <li>{{player.name}}</li>
-        } -->
-    </ul>
-</section>
-
-@if (joined$ | async) {
-    <div class="chat">
-        <h2>Chat</h2>
-        <form [formGroup]="chatForm" (ngSubmit)="sendChat()" >
-            <input type="text" formControlName="newMessage" placeholder="Write a message">
-            <button>Send</button>
-        </form>
-
-        @for (msg of chatMessages$ | async; track msg.name) {
-            <div>
-                <strong>{{msg.name}}:</strong> {{msg.message}}
-            </div>
-        }
+    <div class="page-selector">
+        <label class="">Rooms per pages:</label>
+        <select class="page-selector-form" 
+                [(ngModel)]="pageSize">
+            <option value="1">1</option>
+            <option value="2">2</option>
+            <option value="3">3</option>
+            <option value="4">4</option>
+            <option value="5">5</option>
+            <option value="6">6</option>
+            <option value="7">7</option>
+            <option value="8">8</option>
+            <option value="9">9</option>
+            <option value="10" selected>10</option>
+        </select>
     </div>
-}
 
-<button (click)="startGame()" [disabled]="!(joined$ | async)">Start Game</button>
+    <div class="list-group">
+        @if (rooms$ | async; as rooms) {
+            @for (room of rooms; track room.roomId) {
+                <div class="room-card">
+                    <h5 class="room-name">{{room.name}}</h5>
+                    <span class="room-players"><strong>Players:</strong> {{room.currentPlayers || "0"}}/{{room.maxPlayers}}</span>
+                    <span class="room-host">Host: {{room.hostName}}</span>
+                    <button class="join-btn" (click)="joinRoom(room.roomId)">Join</button>
+                </div>
+            }
+        }
+        
+    </div>
+
+    <div class="pagination-controls">
+        <button class="prev-btn" (click)="prevPage()" [disabled]="currentPage == 1">
+            Prev
+        </button>
+        <div>
+            <span class="n-pages">Page {{currentPage}} of {{totalPages}}</span>
+    </div>
+    
+        <button class="next-btn" (click)="nextPage()" [disabled]="currentPage == totalPages">
+            Next
+        </button>
+    </div>
+
+
+
+</div>
+  <!-- Create room -->
+  <div class="create-container">
+    <h4>Crear Nueva Sala</h4>
+    <div class="card-body">
+          <input 
+            type="text" 
+            [(ngModel)]="newRoomName" 
+            placeholder="Room name"
+          >
+        <div class="maxPlayer-selector">
+          <select [(ngModel)]="maxPlayers">
+            <option value="2">2 players</option>
+            <option value="3">3 Players</option>
+            <option value="4" selected>4 Players</option>
+          </select>
+        </div>
+        <button 
+            class="createRoom-btn" 
+            (click)="createRoom()"
+            [disabled]="!newRoomName.trim()"
+            >
+            Create Room
+        </button>
+    </div>
+  </div>
+
+  

@@ -1,6 +1,7 @@
 using System.Security.Claims;
 using System.Text;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
@@ -108,15 +109,61 @@ app.MapPost("/api/auth/login", async (UserLoginDTO dto, AppDbContext context, IC
 });
 
 // Room Controllers
+app.MapGet("/api/rooms", async (
+    HttpContext http,
+    AppDbContext context,
+    [FromQuery] int page,
+    [FromQuery] int pageSize=1
+    ) =>
+{
+    int PAGINATION_LIMIT = 10;
+    if (page < 1) page = 1;
+    if (pageSize < 1 || pageSize > PAGINATION_LIMIT) pageSize = PAGINATION_LIMIT;
+
+    var query = context.GameRooms.Where(room =>
+        room.Status == RoomStatus.Waiting &&
+        room.CurrentPlayers < room.MaxPlayers
+    );
+ 
+    // Result Paginated
+    var totalCount = await query.CountAsync();
+    var rooms = await query
+        .Skip((page - 1) * pageSize)
+        .Take(pageSize)
+        .ToListAsync();
+    var totalPages = (int)Math.Ceiling(totalCount / (double)pageSize); 
+    // DTO Mapping 
+    var response = rooms.Select(room => new RoomsResponseDTO(
+        room.RoomId,
+        room.Name,
+        room.HostName,
+        room.MaxPlayers,
+        room.CurrentPlayers,
+        room.Status
+    )).ToList();
+
+    return Results.Ok(new
+    {
+        page,
+        pageSize,
+        totalCount,
+        totalPages,
+        rooms = response
+    });
+});
+
+
 app.MapPost("/api/rooms", async (CreateRoomDTO dto, AppDbContext context, HttpContext http) =>
 {
     var userId = http.User.FindFirstValue(ClaimTypes.NameIdentifier);
     if (userId == null) return Results.Unauthorized();
+    var userUid = Guid.Parse(userId);
+    var user = await context.Users.FirstOrDefaultAsync(user => user.UserId == userUid);
 
     var room = new GameRoom
     {
         Name = dto.name,
-        HostId = Guid.Parse(userId),
+        HostName = user.Username,
         MaxPlayers = dto.maxPlayers
     };
 

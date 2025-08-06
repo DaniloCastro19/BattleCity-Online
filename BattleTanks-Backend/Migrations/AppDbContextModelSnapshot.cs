@@ -30,8 +30,9 @@ namespace BattleTanks_Backend.Migrations
                     b.Property<int>("CurrentPlayers")
                         .HasColumnType("integer");
 
-                    b.Property<Guid>("HostId")
-                        .HasColumnType("uuid");
+                    b.Property<string>("HostName")
+                        .IsRequired()
+                        .HasColumnType("text");
 
                     b.Property<int>("MaxPlayers")
                         .HasColumnType("integer");
