@@ -7,6 +7,7 @@ interface PlayerState {
 
 export const initialPlayerState: PlayerState = {
   player: {
+      sessionId: '',
       username: 'Guest',
       position: { x: 400, y: 300 },
       direction: 'up',

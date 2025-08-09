@@ -6,6 +6,7 @@ export type PlayerDirection = 'up'|'down'|'left'|'right';
 export type PlayerStatus = 'Alive' | 'Injured' |'Dead';
 
 export interface Player {
+    sessionId: string;
     username: string;
     hearts: number;
     position: PlayerPosition
