@@ -9,14 +9,14 @@ interface GameState {
     players:Player[];
     bullets: {sessionId: string, bullet: any}[];
     collisions: {shooterId: string, targetId: string}[];
-    currentPlayerId: string | null;
+    currentPlayerId: string;
 }
 
 const initialState: GameState = {
     players: [],
     bullets: [],
     collisions: [],
-    currentPlayerId: null
+    currentPlayerId: ""
 }
 
 
@@ -50,17 +50,19 @@ export const GameStore = signalStore(
                     player.sessionId === updatedPlayer.sessionId ? updatedPlayer : player
                 )
             }));
+            console.log("Player Updated: ", store.currentPlayer());
             return gameHub.updatePlayerState(updatedPlayer);
         },
 
         playerShoot(bullet: any){
             const sessionId = store.currentPlayerId();
-            if (!sessionId) return;
 
             patchState(store, state => ({
                 bullets: [...state.bullets, {sessionId, bullet}]
             }));
+            console.log("Shooting bullet");
             return gameHub.playerShoot(sessionId, bullet);
+            
         },
 
         initializeHubListeners(){

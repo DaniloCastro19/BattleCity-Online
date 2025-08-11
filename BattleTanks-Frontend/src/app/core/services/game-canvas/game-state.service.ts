@@ -31,8 +31,10 @@ export class GameStateService {
     }
   }
 
-  addBullet(x: number, y: number, dir: PlayerDirection): void {
-    this.bullets.push({ x, y, dir });
+  addBullet(x: number, y: number, dir: PlayerDirection): any {
+    const bullet:any = { x, y, dir }
+    this.bullets.push(bullet);
+    return bullet;
   }
 
   removeBullet(index: number): void {

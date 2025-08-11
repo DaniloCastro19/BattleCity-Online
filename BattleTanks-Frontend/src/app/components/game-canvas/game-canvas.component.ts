@@ -80,11 +80,12 @@ export class GameCanvasComponent implements AfterViewInit, OnInit, OnDestroy {
     }
   }
 
-  private shoot(): void {
+  private shoot(): any {
 
     if (this.playerStore.shoot()) {
       const currentPosition = this.position();
-      this.gameStateService.addBullet(currentPosition.x, currentPosition.y, this.direction());
+      const bullet = this.gameStateService.addBullet(currentPosition.x, currentPosition.y, this.direction());
+      this.gameStore.playerShoot(bullet);
     }
   }
   private checkPlayerCollision(x: number, y: number): boolean {

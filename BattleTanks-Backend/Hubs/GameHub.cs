@@ -45,7 +45,7 @@ public class GameHub : Hub
         }
     }
     
-    public async Task PlayerShot(string sessionId, BulletData bullet)
+    public async Task PlayerShoot(string sessionId, BulletData bullet)
     {
         if (_players.TryGetValue(sessionId, out var player))
         {
