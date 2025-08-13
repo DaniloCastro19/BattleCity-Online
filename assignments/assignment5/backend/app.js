@@ -8,7 +8,7 @@ const app = express();
 const server = http.createServer(app);
 const io = new Server(server, {
     cors:{
-        origin: "*",
+        origin: "http://localhost:4200",
         methods: ["GET", "POST"]
     }
 });
@@ -47,6 +47,6 @@ io.on('connection', (socket) => {
 
 const PORT = 3000;
 
-app.listen(PORT, () => {
+server.listen(PORT, () => {
     console.log(`Server running on http://localhost:${PORT}`);
 });
