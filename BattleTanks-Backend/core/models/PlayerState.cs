@@ -17,10 +17,28 @@ public class PlayerState
     public string SessionId { get; set; }
     public string UserId { get; set; }
     public string ConnectionId { get; set; }
-    public int Health { get; set; }
+    public int? Hearts { get; set; }
     public Position Position { get; set; }
     public string Direction { get; set; }
-    public int Score { get; set; }
-    public int Ammo { get; set; }
+    public int? Score { get; set; }
+    public int? Ammo { get; set; }
+    public string Status { get; set; } = "alive";
+}
+
+
+public class PlayerStateUpdate
+{
+    public string SessionId { get; set; }
+    public Position Position { get; set; }
+    public string Direction { get; set; }
+    public int? Hearts { get; set; }
+    public int? Score { get; set; }
+    public int? Ammo { get; set; }
     public string Status { get; set; }
+}
+
+public class CollisionResult
+{
+    public PlayerState Shooter { get; set; }
+    public PlayerState Target { get; set; }
 }

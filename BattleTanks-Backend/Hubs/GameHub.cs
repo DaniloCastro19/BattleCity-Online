@@ -4,7 +4,7 @@ using Microsoft.AspNetCore.SignalR;
 public class GameHub : Hub
 {
     public static readonly ConcurrentDictionary<string, PlayerState> _players = new ConcurrentDictionary<string, PlayerState>();
-    private const string GameRoom = "BattleCityRoomMark1"; //TODO: Should be customized 
+    private const string GameRoom = "BattleCityRoomMark1";
 
     public override async Task OnConnectedAsync()
     {
@@ -35,7 +35,7 @@ public class GameHub : Hub
     {
         if (_players.TryGetValue(playerState.SessionId, out var existingPlayer))
         {
-            existingPlayer.Health = playerState.Health;
+            existingPlayer.Hearts = playerState.Hearts;
             existingPlayer.Position = playerState.Position;
             existingPlayer.Direction = playerState.Direction;
             existingPlayer.Score = playerState.Score;
@@ -45,7 +45,7 @@ public class GameHub : Hub
         }
     }
     
-    public async Task PlayerShot(string sessionId, BulletData bullet)
+    public async Task PlayerShoot(string sessionId, BulletData bullet)
     {
         if (_players.TryGetValue(sessionId, out var player))
         {
@@ -61,8 +61,8 @@ public class GameHub : Hub
         if (_players.TryGetValue(targetSessionId, out var targetPlayer))
         {
             // Apply damage
-            targetPlayer.Health = Math.Max(0, targetPlayer.Health - 25);
-            targetPlayer.Status = targetPlayer.Health <= 0 ? "dead" : targetPlayer.Health < 50 ? "injured" : "alive";
+            targetPlayer.Hearts = Math.Max(0, targetPlayer.Hearts!.Value - 1);
+            targetPlayer.Status = targetPlayer.Hearts <= 0 ? "dead" : targetPlayer.Hearts < 4 ? "injured" : "alive";
 
             // Update shooter points
             if (_players.TryGetValue(shooterSessionId, out var shooter))

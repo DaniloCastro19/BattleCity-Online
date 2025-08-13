@@ -9,45 +9,40 @@ import { Player } from '../../models/player.model';
 })
 export class GameHubService {
   private hub: HubConnection;
-  private playerRegisteredSubject = new Subject<Player>();
-  private playerStateUpdatedSubject = new Subject<Player>();
-  private bulletFiredSubject = new Subject<{sessionId: string, bullet: any}>();
-  private collisionSubject = new Subject<{shooterId: string, targetId: string}>();
-  private playerDisconnectedSubject = new Subject<string>();
-  private currentPlayersSubject = new BehaviorSubject<Player[]>([]);
-
-  
-  public playerRegistered$ = this.playerRegisteredSubject.asObservable();
-  public playerStateUpdated$ = this.playerStateUpdatedSubject.asObservable();
-  public bulletFired$ = this.bulletFiredSubject.asObservable();
-  public collisionOccurred$ = this.collisionSubject.asObservable();
-  public playerDisconnected$ = this.playerDisconnectedSubject.asObservable();
-  public currentPlayers$ = this.currentPlayersSubject.asObservable();
+  public playerRegistered$ = new Subject<Player>();
+  public playerStateUpdated$ =new Subject<Player>();
+  public bulletFired$ =  new Subject<{sessionId: string, bullet: any}>();
+  public collisionOccurred$ = new Subject<{shooterId: string, targetId: string}>();
+  public currentPlayers$ = new Subject<Player[]>();
 
   constructor() {
     this.hub = new HubConnectionBuilder()
       .withUrl(`${environment.API_URL}/gamehub`)
       .build();
 
+      this.setupListeners();
+
+  }
+  setupListeners() {
+    
     this.hub.on('PlayerRegistered', (player: Player) => {
-      this.playerRegisteredSubject.next(player);
+      this.playerRegistered$.next(player);
     });
     
     this.hub.on('PlayerStateUpdated', (player: Player) => {
-      this.playerStateUpdatedSubject.next(player);
+      this.playerStateUpdated$.next(player);
     });
     
     this.hub.on('BulletFired', (sessionId: string, bullet: any) => {
-      this.bulletFiredSubject.next({sessionId, bullet});
+      this.bulletFired$ .next({sessionId, bullet});
     });
+    
     this.hub.on('CollisionOccurred', (shooterId: string, targetId: string) => {
-      this.collisionSubject.next({shooterId, targetId});
+      this.collisionOccurred$.next({shooterId, targetId});
     });
-    this.hub.on('PlayerDisconnected', (sessionId: string) => {
-      this.playerDisconnectedSubject.next(sessionId);
-    });
+
     this.hub.on('CurrentPlayers', (players: Player[]) => {
-      this.currentPlayersSubject.next(players);
+      this.currentPlayers$.next(players);
     });
   }
 

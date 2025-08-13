@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, ElementRef, ViewChild, AfterViewInit, OnDestroy, inject } from '@angular/core';
+import { Component, ElementRef, ViewChild, AfterViewInit, OnDestroy, inject, OnInit } from '@angular/core';
 import { fromEvent, Observable, Subscription } from 'rxjs';
 
 import { PlayerDirection, PlayerStatus } from '../../core/models/player.model';
@@ -8,6 +8,8 @@ import { CollisionService } from '../../core/services/game-canvas/collision.serv
 import { RenderingService } from '../../core/services/game-canvas/rendering.service';
 import { GameStateService } from '../../core/services/game-canvas/game-state.service';
 import { InputHandlerService } from '../../core/services/game-canvas/input-handler.service';
+import { GameHubService } from '../../core/services/hubs/game-hub.service';
+import { GameStore } from '../../core/store/game/game.store';
 
 @Component({
   selector: 'app-game',
@@ -17,19 +19,25 @@ import { InputHandlerService } from '../../core/services/game-canvas/input-handl
   styleUrl: './game-canvas.component.scss'
 
 })
-export class GameCanvasComponent implements AfterViewInit, OnDestroy {
+export class GameCanvasComponent implements AfterViewInit, OnInit, OnDestroy {
+
   @ViewChild('canvas') canvasRef!: ElementRef<HTMLCanvasElement>;
   private ctx!: CanvasRenderingContext2D;
   private animationId!: number;
 
   playerStore = inject(PlayerStore);
+  gameStore = inject(GameStore);
 
   private collisionService = inject(CollisionService);
   private renderingService = inject(RenderingService);
   private gameStateService = inject(GameStateService);
+  private gameHubService = inject(GameHubService);
+
   private inputHandlerService = inject(InputHandlerService);
   
   // Signal store access
+  players = this.gameStore.players;
+  currentPlayer = this.gameStore.currentPlayer;
   position = this.playerStore.position;
   direction = this.playerStore.direction;
   status = this.playerStore.status;
@@ -37,10 +45,13 @@ export class GameCanvasComponent implements AfterViewInit, OnDestroy {
   score = this.playerStore.score;
   ammo = this.playerStore.ammo;
 
+  ngOnInit(): void {
+    this.gameStore.initializeHubListeners();
+    this.gameHubService.connect();
+  }
 
   ngAfterViewInit(): void {
     this.ctx = this.canvasRef.nativeElement.getContext('2d')!;
-
     this.setupControls();
     this.gameLoop();
   }
@@ -69,11 +80,12 @@ export class GameCanvasComponent implements AfterViewInit, OnDestroy {
     }
   }
 
-  private shoot(): void {
+  private shoot(): any {
 
     if (this.playerStore.shoot()) {
       const currentPosition = this.position();
-      this.gameStateService.addBullet(currentPosition.x, currentPosition.y, this.direction());
+      const bullet = this.gameStateService.addBullet(currentPosition.x, currentPosition.y, this.direction());
+      this.gameStore.playerShoot(bullet);
     }
   }
   private checkPlayerCollision(x: number, y: number): boolean {
