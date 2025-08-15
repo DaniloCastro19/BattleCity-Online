@@ -12,6 +12,16 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection")));
 
+// MQTT Configuration
+builder.Services.Configure<MqttSettings>(builder.Configuration.GetSection("MqttSettings"));
+
+builder.Services.AddSingleton<MqttClientService>();
+builder.Services.AddSingleton<IHostedService>(provider =>
+    provider.GetRequiredService<MqttClientService>()
+);
+builder.Services.AddSingleton<IMqttClientService>(provider =>
+    provider.GetRequiredService<MqttClientService>()
+);
 // JWT Config
 var jwtSettings = builder.Configuration.GetSection("JwtSettings");
 var key = Encoding.ASCII.GetBytes(jwtSettings["Secret"]!);
