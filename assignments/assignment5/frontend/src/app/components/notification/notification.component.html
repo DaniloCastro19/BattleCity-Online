@@ -1,0 +1,12 @@
+@if (notifications.length === 0) {
+    <div class="empty">
+        There are no notifications
+    </div>
+}
+
+<div class="notification-list">
+    @for (notification of notifications; track notifications) {
+        <div class="message">{{notification.message}}</div>
+        <div class="timestamp">{{notification.timestamp}}</div>
+    }
+</div>
