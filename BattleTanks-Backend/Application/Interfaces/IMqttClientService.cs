@@ -1,10 +1,8 @@
 
-using MQTTnet;
+using HiveMQtt.MQTT5.Types;
 
 public interface IMqttClientService
 {
-    // Task StartAsync();
-    // Task StopAsync();
     Task SubscribeToTopics();
-    Task PublishAsync(string topic, string message);
+    Task PublishAsync(string topic, string message, QualityOfService qos);
 }

@@ -22,6 +22,7 @@ builder.Services.AddSingleton<IHostedService>(provider =>
 builder.Services.AddSingleton<IMqttClientService>(provider =>
     provider.GetRequiredService<MqttClientService>()
 );
+
 // JWT Config
 var jwtSettings = builder.Configuration.GetSection("JwtSettings");
 var key = Encoding.ASCII.GetBytes(jwtSettings["Secret"]!);

@@ -16,7 +16,7 @@ public class ChatController : ControllerBase
     [HttpPost("send")]
     public async Task<IActionResult> SendMessage([FromBody] ChatMessage message)
     {
-        await _mqttService.PublishAsync(message.Topic, message.Content);
+        await _mqttService.PublishAsync(message.Topic, message.Content, HiveMQtt.MQTT5.Types.QualityOfService.AtLeastOnceDelivery);
         return Ok();
     }
 
