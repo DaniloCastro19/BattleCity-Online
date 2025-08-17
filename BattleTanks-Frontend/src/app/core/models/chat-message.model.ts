@@ -3,6 +3,7 @@ export interface ChatMessage{
     message: string;
     timestamp: Date;
     direction: direction
+    sender: string
 }
 
 

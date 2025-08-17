@@ -10,6 +10,7 @@ import { Login, Register } from '../../models/auth.models';
 export class AuthService {
 
   private apiUrl = `${environment.API_URL}/api/auth`;
+  currentUserValue: any;
 
   constructor(private httpClient: HttpClient) { }
 

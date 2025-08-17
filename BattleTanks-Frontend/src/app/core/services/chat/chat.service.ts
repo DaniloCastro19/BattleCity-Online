@@ -8,9 +8,7 @@ import { ChatMessage } from '../../models/chat-message.model';
   providedIn: 'root'
 })
 export class ChatService {
-  private messageHistory: ChatMessage[] = []
-  private historySubject = new BehaviorSubject<any[]>([]);
-  private newMessageSubject = new Subject<ChatMessage>();
+  private newMessageSubject = new Subject<any>();
   private subscriptions: {[topic: string]: boolean} = {};
 
   constructor(private mqttService: MqttClientService){
@@ -29,14 +27,13 @@ export class ChatService {
     this.mqttService.listen(topic).subscribe({
       next: (message: IMqttMessage) => {
         const payload = message.payload.toString();
-        const newMessage: ChatMessage = {
+        const newMessage = {
           topic: message.topic,
           message: payload,
           timestamp: new Date(),
           direction: 'Incoming'
         };
 
-        this.addHistory(newMessage);
         this.newMessageSubject.next(newMessage);
       },
       error: (error) => console.error(`Error en tópico ${topic}`, error)
@@ -47,35 +44,10 @@ export class ChatService {
     if (!message.trim()) return;
 
     this.mqttService.publish(topic, message);
-
-    const sentMessage:ChatMessage = {
-      topic,
-      message,
-      timestamp: new Date(),
-      direction: 'Outgoing'
-    }
-    this.addHistory(sentMessage);
   }
 
-  addHistory(message:any):void{
-    this.messageHistory.push(message);
-    this.historySubject.next([...this.messageHistory]);
-  }
-
-  getHistory(): Observable<any[]>{
-    return this.historySubject.asObservable();
-  }
-
-  getNewMessage(): Observable<ChatMessage>{
+  getNewMessage(): Observable<any>{
     return this.newMessageSubject.asObservable();
   }
   
-  public getHistoryByTopic(topic: string): any[]{
-    return this.messageHistory.filter(msg => msg.topic === topic);
-  }
-
-  clearHistory(): void{
-    this.messageHistory = [];
-    this.historySubject.next([]);
-  }
 }
