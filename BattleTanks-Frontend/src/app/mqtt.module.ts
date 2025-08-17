@@ -5,6 +5,7 @@ import { environment } from '../environments/environment.development';
 export const MQTT_SERVICE_SETTINGS: IMqttServiceOptions = {
     hostname: environment.MQTT_BROKER_HOST,
     port: environment.MQTT_BROKER_PORT,
+    path: "/mqtt",
     protocol: 'wss',
     username: environment.MQTT_BROKER_USERNAME,
     password: environment.MQTT_BROKER_PASSWORD,
