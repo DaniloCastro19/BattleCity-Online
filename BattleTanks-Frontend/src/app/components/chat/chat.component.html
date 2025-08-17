@@ -1,0 +1,36 @@
+<div class="chat-container">
+    
+    <div class="chat-header">
+        <select (ngModel)="currentTopic" (change)="changeTopic()">
+            <option value="chat/general" selected >General</option>
+        </select>
+    </div>
+
+    <!-- History -->
+    <div class="message-history">
+        @for (msg of filteredMessages; track $index) {
+            <div 
+            [class.incoming]="msg.direction === 'Incoming'"
+            [class.outgoing]="msg.direction === 'Outgoing'"><
+                <span class="timestamp" >{{msg.timestamp}}</span>
+                <span class="msg-content">{{msg.message}}</span>
+            </div>
+        }
+    </div>
+
+    <!-- Message input -->
+    <div class="input-area">
+        <input [(ngModel)]="newMessage"
+            placeholder="Escribe un mesaje..."
+        >
+        <button (click)="send()">Send</button>
+    </div>
+
+    <!-- Session History -->
+    <div class="session-history">
+        <h3>Session History</h3>
+        <button (click)="clearHistory()">Clean History</button>
+    </div>
+
+
+</div>
