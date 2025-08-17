@@ -33,9 +33,7 @@ export class MqttClientService {
   }
 
   publish(topic: string, message: string): void{
-    this.mqttService.publish(topic, message, {qos: 1, retain: false});
+    this.mqttService.unsafePublish(topic, message, {qos: 1, retain: false});
   }
-
-
   
 }
