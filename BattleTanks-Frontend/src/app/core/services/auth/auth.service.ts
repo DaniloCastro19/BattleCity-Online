@@ -4,12 +4,15 @@ import { HttpClient } from '@angular/common/http';
 import { Router } from '@angular/router';
 import { Observable, tap } from 'rxjs';
 import { Login, Register } from '../../models/auth.models';
+import {jwtDecode} from 'jwt-decode';
+
 @Injectable({
   providedIn: 'root'
 })
 export class AuthService {
 
   private apiUrl = `${environment.API_URL}/api/auth`;
+  currentUserValue: any;
 
   constructor(private httpClient: HttpClient) { }
 
@@ -61,5 +64,21 @@ export class AuthService {
   isLoggedIn(): boolean {
     return this.getToken() !== null;
   }
+  
+  getUsername(): string {
+    const token = this.getToken();
+    
+    if (!token) return 'Guest';
+    
+    try {
+      const decoded: any = jwtDecode(token);
+      console.log(decoded);
+      
+      return decoded.unique_name || 'Guest';
+    } catch (e) {
+      console.error('Error decoding token', e);
+      return 'Guest';
+  }
+}
 
 }

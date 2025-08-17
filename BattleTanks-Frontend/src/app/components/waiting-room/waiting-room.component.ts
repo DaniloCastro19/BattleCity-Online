@@ -1,22 +1,17 @@
-import { Component, OnDestroy, OnInit, signal } from '@angular/core';
-import { FormControl, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
+import { Component, OnInit } from '@angular/core';
+import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { AsyncPipe } from '@angular/common';
 import { Router } from '@angular/router';
-import { AppState } from '../../core/store/app.state';
-import { Store } from '@ngrx/store';
-import { connectToGameHub, sendChatMessage, joinGame} from '../../core/store/game/game.actions';
-import { selectAllGamePlayers, selectGameJoined } from '../../core/store/game/game.selectors';
-import { map, Observable, Subscription, take } from 'rxjs';
-import { Player } from '../../core/models/player.model';
-import { ChatMessage } from '../../core/models/chat-message.model';
-import { CreateRoom, Room } from '../../core/models/room-model';
+import { map, Observable} from 'rxjs';
+import { CreateRoom } from '../../core/models/room-model';
 import { WaitingRoomService } from '../../core/services/waiting-room/waiting-room.service';
 import { HttpErrorResponse } from '@angular/common/http';
 import { AuthService } from '../../core/services/auth/auth.service';
+import { ChatComponent } from '../chat/chat.component';
 
 @Component({
   selector: 'app-waiting-room',
-  imports: [FormsModule, AsyncPipe, ReactiveFormsModule],
+  imports: [FormsModule, AsyncPipe, ReactiveFormsModule, ChatComponent],
   templateUrl: './waiting-room.component.html',
   styleUrl: './waiting-room.component.scss'
 })
@@ -33,7 +28,7 @@ export class WaitingRoomComponent implements OnInit{
   totalCount: number = 0;
   totalPages: number = 0;
 
-  constructor(private roomService: WaitingRoomService, private router: Router, private authService: AuthService) {
+  constructor(private roomService: WaitingRoomService, private router: Router, public authService: AuthService) {
 
   }
 
