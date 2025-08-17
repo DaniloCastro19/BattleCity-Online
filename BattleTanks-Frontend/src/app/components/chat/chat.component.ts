@@ -25,7 +25,7 @@ export class ChatComponent implements OnInit, OnDestroy{
   currentUser!:string;
 
   constructor(private chatService: ChatService, private authService: AuthService){
-    this.currentUser = this.authService.currentUserValue?.username || 'Guest';  
+      this.currentUser = this.authService.getUsername();
   }
 
   ngOnInit(): void {
