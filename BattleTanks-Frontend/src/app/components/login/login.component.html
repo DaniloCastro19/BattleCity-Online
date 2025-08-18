@@ -1,10 +1,15 @@
+<div class="login-container">
+    <div class="login-card">
+        <h1 class="title">Welcome Back</h1>
+            <form [formGroup]="loginForm" (ngSubmit)="submitLogin()">
+            <div class="input-group">
+                <input class="input-group" type="email" placeholder="Enter email" formControlName="email">
+                <input class="input-group" type="password" placeholder="Enter password" formControlName="password">
+            </div>
+            
+            <button type="submit" class="submit-btn">Login</button>
+        </form>
+        <a routerLink="/register" class="link">New? Register Here!</a>
+    </div>
 
-<h1>Login</h1>
-<form [formGroup]="loginForm" (ngSubmit)="submitLogin()">
-    <input type="email" placeholder="Enter email" formControlName="email">
-    <input type="password" placeholder="Enter password" formControlName="password">
-
-    <button type="submit" >send</button>
-</form>
-
-<a routerLink="/register">New? Register Here!</a>
+</div>
