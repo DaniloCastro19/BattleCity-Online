@@ -1,3 +1,4 @@
+using System.Linq.Expressions;
 using System.Security.Claims;
 using System.Text;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
@@ -5,6 +6,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
+using StackExchange.Redis;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -22,6 +24,15 @@ builder.Services.AddSingleton<IHostedService>(provider =>
 builder.Services.AddSingleton<IMqttClientService>(provider =>
     provider.GetRequiredService<MqttClientService>()
 );
+
+// Redis Configuration
+builder.Services.AddSingleton<IConnectionMultiplexer>(sp =>
+{
+    var configuration = ConfigurationOptions.Parse(builder.Configuration.GetConnectionString("Redis"));
+    configuration.AbortOnConnectFail = false; 
+    return ConnectionMultiplexer.Connect(configuration);
+});
+builder.Services.AddSingleton<IRedisService, RedisService>();
 
 // JWT Config
 var jwtSettings = builder.Configuration.GetSection("JwtSettings");
@@ -112,10 +123,13 @@ app.MapPost("/api/auth/register", async (UserRegisterDTO dto, AppDbContext conte
 
 app.MapPost("/api/auth/login", async (UserLoginDTO dto, AppDbContext context, IConfiguration config) =>
 {
+    // var redisService = new RedisService();
     var user = await context.Users.FirstOrDefaultAsync(user => user.Email == dto.email);
     if (user == null || !PasswordHelper.VerifyPassword(dto.password, user.PasswordHash, user.PasswordSalt)) return Results.Unauthorized();
 
     var token = PasswordHelper.GenerateJwtToken(user, config);
+    var expiration = TimeSpan.FromHours(24);
+    // await redisService.StoreSessionAsync(token, user.UserId.ToString(), expiration);
     return Results.Ok(new { token });
 });
 

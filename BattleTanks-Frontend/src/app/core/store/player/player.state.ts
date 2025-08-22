@@ -28,7 +28,8 @@ export const PlayerStore = signalStore(
     status: computed(() => player().status),
     hearts: computed(() => player().hearts),
     score: computed(() => player().score),
-    ammo: computed(() => player().ammo)
+    ammo: computed(() => player().ammo),
+    currentPlayer: computed(() => player())
   })),
   
   withMethods((store) => ({
@@ -41,6 +42,12 @@ export const PlayerStore = signalStore(
     updateDirection(direction: PlayerDirection) {
       patchState(store, state => ({
         player: { ...state.player, direction }
+      }));
+    },
+
+    updatePlayer(updates: Partial<Player>) {
+      patchState(store, state => ({
+        player: { ...state.player, ...updates }
       }));
     },
     
