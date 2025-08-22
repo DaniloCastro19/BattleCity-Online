@@ -131,7 +131,7 @@ app.MapGet("/api/rooms", async (
     if (page < 1) page = 1;
     if (pageSize < 1 || pageSize > PAGINATION_LIMIT) pageSize = PAGINATION_LIMIT;
 
-    var query = context.GameRooms.Where(room =>
+    var query = context.GameRooms.AsNoTracking().Where(room =>
         room.Status == RoomStatus.Waiting &&
         room.CurrentPlayers < room.MaxPlayers
     );

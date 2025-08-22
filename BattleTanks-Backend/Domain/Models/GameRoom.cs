@@ -1,6 +1,8 @@
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
+using Microsoft.EntityFrameworkCore;
 
+[Index(nameof(Name), nameof(HostName), nameof(CurrentPlayers),nameof(MaxPlayers))]
 public class GameRoom
 {
 

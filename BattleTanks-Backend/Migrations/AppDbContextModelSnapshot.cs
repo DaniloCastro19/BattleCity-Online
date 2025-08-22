@@ -46,6 +46,8 @@ namespace BattleTanks_Backend.Migrations
 
                     b.HasKey("RoomId");
 
+                    b.HasIndex("Name", "HostName", "CurrentPlayers", "MaxPlayers");
+
                     b.ToTable("GameRooms");
                 });
 
