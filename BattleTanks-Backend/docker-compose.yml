@@ -1,21 +1,11 @@
 
 services:
   redis:
-    image: redis:7
+    image: redis:8.2.1
     ports:
       - "6379:6379"
     volumes:
       - redis-data:/data
-
-  your-api:
-    build: .
-    environment:
-      - ASPNETCORE_ENVIRONMENT=Development
-      - RedisSettings__ConnectionString=redis:6379
-    ports:
-      - "5000:80"
-    depends_on:
-      - redis
 
 volumes:
   redis-data:

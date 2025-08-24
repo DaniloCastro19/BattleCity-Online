@@ -8,4 +8,5 @@ public interface IRedisService
     Task<bool> StoreSessionAsync(string token, string userId, TimeSpan expiration);
     Task<bool> ValidateSessionAsync(string token);
     Task<bool> RemoveSessionAsync(string token);
+    Task<int> InvalidateAllUserSessions(string userId);
 }

@@ -1,4 +1,4 @@
-using System.Linq.Expressions;
+using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using System.Text;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
@@ -121,17 +121,95 @@ app.MapPost("/api/auth/register", async (UserRegisterDTO dto, AppDbContext conte
     return Results.Created();
 });
 
-app.MapPost("/api/auth/login", async (UserLoginDTO dto, AppDbContext context, IConfiguration config) =>
+app.MapPost("/api/auth/login", async (UserLoginDTO dto, AppDbContext context, IConfiguration config, IRedisService redisService) =>
 {
-    // var redisService = new RedisService();
     var user = await context.Users.FirstOrDefaultAsync(user => user.Email == dto.email);
     if (user == null || !PasswordHelper.VerifyPassword(dto.password, user.PasswordHash, user.PasswordSalt)) return Results.Unauthorized();
 
     var token = PasswordHelper.GenerateJwtToken(user, config);
     var expiration = TimeSpan.FromHours(24);
-    // await redisService.StoreSessionAsync(token, user.UserId.ToString(), expiration);
+    await redisService.StoreSessionAsync(token, user.UserId.ToString(), expiration);
     return Results.Ok(new { token });
 });
+
+app.MapPost("/api/auth/logout", async (HttpContext context, IRedisService redisService) =>
+{
+    var token = context.Request.Headers["Authorization"].FirstOrDefault()?.Split(" ").Last();
+    if (token != null)
+    {
+        await redisService.RemoveSessionAsync(token);
+    }
+    return Results.Ok(new { message = "Logged out successfully" });
+}).RequireAuthorization();
+
+app.MapGet("/api/auth/session/check", async (HttpContext context, IRedisService redisService) =>
+{
+    Console.WriteLine("ON controller");
+
+    var token = context.Request.Headers["Authorization"].FirstOrDefault()?.Split(" ").Last();
+    if (token == null)
+    {
+        Console.WriteLine("ON token null");
+        return Results.Unauthorized();
+    }
+
+    var isValid = await redisService.ValidateSessionAsync(token);
+    if (!isValid)
+    {
+        Console.WriteLine("ON token invalid");
+        return Results.Unauthorized();
+    }
+    // get user info from token
+    var tokenHandler = new JwtSecurityTokenHandler();
+    var jwtToken = tokenHandler.ReadJwtToken(token);
+
+    var userIdClaim = jwtToken.Claims.FirstOrDefault(x => x.Type == ClaimTypes.NameIdentifier);
+    var usernameClaim = jwtToken.Claims.FirstOrDefault(x => x.Type == ClaimTypes.Name);
+    
+    if (userIdClaim == null || usernameClaim == null)
+    {
+        return Results.Unauthorized();
+    }
+    
+    var userId = userIdClaim.Value;
+    var username = usernameClaim.Value;
+    
+    return Results.Ok(new
+    {
+        valid = true,
+        userId,
+        username,
+        expires = jwtToken.ValidTo
+    });
+    // try
+    // {
+
+    // }
+    // catch
+    // {
+    //     Console.WriteLine("else");
+    //     return Results.Unauthorized();
+    // }
+
+}).RequireAuthorization();
+
+app.MapPost("/api/auth/session/invalidate-all", async (HttpContext context, IRedisService redisService) =>
+{
+    var userId = context.User.FindFirstValue(ClaimTypes.NameIdentifier);
+    if (userId == null)
+    {
+        return Results.Unauthorized();
+    }
+
+    var invalidatedCount = await redisService.InvalidateAllUserSessions(userId);
+
+    return Results.Ok(new
+    {
+        message = $"Invalidated {invalidatedCount} sessions",
+        invalidatedCount
+    });
+}).RequireAuthorization();
+
 
 // Room Controllers
 app.MapGet("/api/rooms", async (
@@ -222,6 +300,7 @@ app.MapPost("/api/rooms/{roomId}/join", async (Guid roomId, AppDbContext context
 
 
 app.UseAuthentication();
+app.UseMiddleware<RedisSessionValidationMiddleware>();
 app.UseAuthorization();
 
 app.UseCors("CorsPolicy");

@@ -34,18 +34,13 @@ public class RedisService : IRedisService
     {
         var playerData = await _redis.StringGetAsync($"player:{sessionId}");
         if (playerData.IsNullOrEmpty) return null;
-        
+
         return JsonSerializer.Deserialize<PlayerState>(playerData);
     }
 
     public async Task<bool> RemovePlayerStateAsync(string sessionId)
     {
         return await _redis.KeyDeleteAsync($"player:{sessionId}");
-    }
-
-    public async Task<bool> RemoveSessionAsync(string token)
-    {
-        return await _redis.KeyDeleteAsync($"session:{token}");
     }
 
     public async Task<bool> StorePlayerStateAsync(PlayerState player)
@@ -59,7 +54,13 @@ public class RedisService : IRedisService
 
     public async Task<bool> StoreSessionAsync(string token, string userId, TimeSpan expiration)
     {
-        return await _redis.StringSetAsync($"session:{token}", userId, expiration);
+        var stored = await _redis.StringSetAsync($"session:{token}", userId, expiration);
+
+        await _redis.SetAddAsync($"user_sessions:{userId}", token);
+        await _redis.KeyExpireAsync($"user_sessions:{userId}", expiration);
+
+        return stored;
+
     }
 
     public async Task UpdatePlayerScoreAsync(string sessionId, int score)
@@ -71,4 +72,35 @@ public class RedisService : IRedisService
     {
         return await _redis.KeyExistsAsync($"session:{token}");
     }
+
+    public async Task<bool> RemoveSessionAsync(string token)
+    {
+        var userId = await _redis.StringGetAsync($"session:{token}");
+        if (!userId.IsNullOrEmpty)
+        {
+            await _redis.SetRemoveAsync($"user_sessions:{userId}", token);
+        }
+
+        return await _redis.KeyDeleteAsync($"session:{token}");
+    }
+
+    public async Task<int> InvalidateAllUserSessions(string userId)
+    {
+        var tokens = await _redis.SetMembersAsync($"user_sessions:{userId}");
+        var deletedCount = 0;
+
+        foreach (var token in tokens)
+        {
+            if (await _redis.KeyDeleteAsync($"session:{token}"))
+            {
+                deletedCount++;
+            }
+        }
+
+        await _redis.KeyDeleteAsync($"user_sessions:{userId}");
+
+        return deletedCount;
+    }
+
+
 }
