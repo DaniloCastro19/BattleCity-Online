@@ -26,13 +26,14 @@ builder.Services.AddSingleton<IMqttClientService>(provider =>
 );
 
 // Redis Configuration
+// builder.Services.AddSingleton<RedisSessionValidationMiddleware>();
+builder.Services.AddSingleton<IRedisService, RedisService>();
 builder.Services.AddSingleton<IConnectionMultiplexer>(sp =>
 {
     var configuration = ConfigurationOptions.Parse(builder.Configuration.GetConnectionString("Redis"));
     configuration.AbortOnConnectFail = false; 
     return ConnectionMultiplexer.Connect(configuration);
 });
-builder.Services.AddSingleton<IRedisService, RedisService>();
 
 // JWT Config
 var jwtSettings = builder.Configuration.GetSection("JwtSettings");
@@ -144,36 +145,35 @@ app.MapPost("/api/auth/logout", async (HttpContext context, IRedisService redisS
 
 app.MapGet("/api/auth/session/check", async (HttpContext context, IRedisService redisService) =>
 {
-    Console.WriteLine("ON controller");
 
     var token = context.Request.Headers["Authorization"].FirstOrDefault()?.Split(" ").Last();
     if (token == null)
     {
-        Console.WriteLine("ON token null");
         return Results.Unauthorized();
     }
 
     var isValid = await redisService.ValidateSessionAsync(token);
     if (!isValid)
     {
-        Console.WriteLine("ON token invalid");
         return Results.Unauthorized();
     }
     // get user info from token
     var tokenHandler = new JwtSecurityTokenHandler();
     var jwtToken = tokenHandler.ReadJwtToken(token);
 
-    var userIdClaim = jwtToken.Claims.FirstOrDefault(x => x.Type == ClaimTypes.NameIdentifier);
-    var usernameClaim = jwtToken.Claims.FirstOrDefault(x => x.Type == ClaimTypes.Name);
-    
+    var userIdClaim = jwtToken.Claims.FirstOrDefault(x => x.Type == "nameid");
+    var usernameClaim = jwtToken.Claims.FirstOrDefault(x => x.Type == "unique_name");
+
+
     if (userIdClaim == null || usernameClaim == null)
     {
         return Results.Unauthorized();
     }
-    
+
     var userId = userIdClaim.Value;
     var username = usernameClaim.Value;
-    
+
+
     return Results.Ok(new
     {
         valid = true,
@@ -181,15 +181,6 @@ app.MapGet("/api/auth/session/check", async (HttpContext context, IRedisService 
         username,
         expires = jwtToken.ValidTo
     });
-    // try
-    // {
-
-    // }
-    // catch
-    // {
-    //     Console.WriteLine("else");
-    //     return Results.Unauthorized();
-    // }
 
 }).RequireAuthorization();
 
@@ -298,13 +289,11 @@ app.MapPost("/api/rooms/{roomId}/join", async (Guid roomId, AppDbContext context
 .RequireAuthorization()
 .WithOpenApi();
 
-
+app.UseCors("CorsPolicy");
+app.UseHttpsRedirection();
 app.UseAuthentication();
 app.UseMiddleware<RedisSessionValidationMiddleware>();
 app.UseAuthorization();
-
-app.UseCors("CorsPolicy");
-app.UseHttpsRedirection();
 app.MapControllers();
 app.MapHub<PlayerHub>("/playerhub");
 app.MapHub<GameHub>("/gamehub");

@@ -69,14 +69,14 @@ public class RedisSessionValidationMiddleware
             return false;
         }
     }
-    
+
     private async Task AttachUserToContext(HttpContext context, string token)
     {
         try
         {
             var tokenHandler = new JwtSecurityTokenHandler();
             var jwtToken = tokenHandler.ReadJwtToken(token);
-            
+
             var userId = jwtToken.Claims.FirstOrDefault(x => x.Type == ClaimTypes.NameIdentifier);
             var username = jwtToken.Claims.FirstOrDefault(x => x.Type == ClaimTypes.Name);
             var email = jwtToken.Claims.FirstOrDefault(x => x.Type == ClaimTypes.Email);

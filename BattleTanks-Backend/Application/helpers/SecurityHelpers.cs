@@ -45,6 +45,7 @@ public static class PasswordHelper
             {
                 new Claim(ClaimTypes.NameIdentifier, user.UserId.ToString()),
                 new Claim(ClaimTypes.Name, user.Username),
+                new Claim(ClaimTypes.Email, user.Email),
             }),
             Expires = DateTime.UtcNow.Add(expiration),
             Issuer = jwtSettings["Issuer"],
