@@ -11,6 +11,7 @@ import { InputHandlerService } from '../../core/services/game-canvas/input-handl
 import { GameHubService } from '../../core/services/hubs/game-hub.service';
 import { GameStore } from '../../core/store/game/game.store';
 import { GameHubManagerService } from '../../core/services/hubs/game-hub-manager.service';
+import { PlayerSyncService } from '../../core/services/player/player-sync.service';
 
 @Component({
   selector: 'app-game',
@@ -26,19 +27,17 @@ export class GameCanvasComponent implements AfterViewInit, OnInit, OnDestroy {
   @ViewChild('canvas') canvasRef!: ElementRef<HTMLCanvasElement>;
   private ctx!: CanvasRenderingContext2D;
   private animationId!: number;
-  currentPlayer!:Player;
 
   // private gameLoopSubscription!: Subscription;
 
   playerStore = inject(PlayerStore);
   gameStore = inject(GameStore);
   gameHubManager = inject(GameHubManagerService);
+  playerSyncService = inject(PlayerSyncService);
 
   private collisionService = inject(CollisionService);
   private renderingService = inject(RenderingService);
   private gameStateService = inject(GameStateService);
-  // private gameHubService = inject(GameHubService);
-
   private inputHandlerService = inject(InputHandlerService);
   
   // Signal store access
@@ -49,6 +48,7 @@ export class GameCanvasComponent implements AfterViewInit, OnInit, OnDestroy {
   hearts = this.playerStore.hearts;
   score = this.playerStore.score;
   ammo = this.playerStore.ammo;
+  currentPlayer = this.playerStore.currentPlayer;
 
   async ngOnInit() {
     try {
@@ -62,20 +62,24 @@ export class GameCanvasComponent implements AfterViewInit, OnInit, OnDestroy {
 
   private async registerPlayer() {
     const playerSessionId = this.generateSessionId();
-    const currentPlayerData = {
-        sessionId: playerSessionId,
-        position: this.position(),
-        direction: this.direction(),
-        username: `Guest${playerSessionId}`,
-        status: this.status(),
-        hearts: this.hearts(),
-        score: this.score(),
-        ammo: this.ammo(),
-        connectionId: ''
-    };
-    this.currentPlayer = currentPlayerData;
-    this.gameStore.setCurrentPlayerId(currentPlayerData.sessionId);
-    await this.gameHubManager.registerPlayer(currentPlayerData);
+    this.playerStore.updatePlayer({
+      sessionId: playerSessionId,
+      username: `Guest${playerSessionId}`
+    });
+
+    // const currentPlayerData = {
+    //     sessionId: playerSessionId,
+    //     position: this.position(),
+    //     direction: this.direction(),
+    //     username: `Guest${playerSessionId}`,
+    //     status: this.status(),
+    //     hearts: this.hearts(),
+    //     score: this.score(),
+    //     ammo: this.ammo(),
+    //     connectionId: ''
+    // };
+    await this.gameHubManager.registerPlayer(this.currentPlayer());
+    this.gameStore.setCurrentPlayerId(playerSessionId);
   }
 
   ngAfterViewInit(): void {
@@ -105,24 +109,21 @@ export class GameCanvasComponent implements AfterViewInit, OnInit, OnDestroy {
     if (!this.checkPlayerCollision(newX, newY)) {
       this.playerStore.updatePosition({x: newX, y: newY});
       this.playerStore.updateDirection(dir);
-
-      if (this.currentPlayer){
-        console.log(`Current player: ${this.currentPlayer.position.x}`);
-        this.gameHubManager.updatePlayerState(this.currentPlayer);
-      }
+      await this.playerSyncService.syncPlayerPosition();
     }
   }
 
-  private shoot(): any {
+  private async shoot(){
 
     if (this.playerStore.shoot()) {
       const currentPosition = this.position();
       const bullet = this.gameStateService.addBullet(currentPosition.x, currentPosition.y, this.direction());
+      await this.playerSyncService.syncPlayerState();
+      
       this.gameHubManager.playerShoot(
         this.gameStore.currentPlayerId(),
         bullet
       );
-      // this.gameStore.playerShoot(bullet);
     }
   }
 
@@ -173,6 +174,7 @@ export class GameCanvasComponent implements AfterViewInit, OnInit, OnDestroy {
       if (this.collisionService.isColliding(bulletBox, obstacleBox)) {
         this.gameStateService.removeObstacle(i);
         this.playerStore.incrementScore(50);
+        this.playerSyncService.syncPlayerState();
         return true;
       }
     }
@@ -185,6 +187,7 @@ export class GameCanvasComponent implements AfterViewInit, OnInit, OnDestroy {
       if (this.collisionService.isColliding(bulletBox, enemyBox)) {
         this.gameStateService.removeEnemy(i);
         this.playerStore.incrementScore(100);
+        this.playerSyncService.syncPlayerState();
         return true;
       }
     }
