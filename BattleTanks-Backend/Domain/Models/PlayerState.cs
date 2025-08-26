@@ -14,6 +14,7 @@ public class BulletData
 
 public class PlayerState
 {
+    public PlayerState() { }
     public string SessionId { get; set; }
     public string UserId { get; set; }
     public string ConnectionId { get; set; }

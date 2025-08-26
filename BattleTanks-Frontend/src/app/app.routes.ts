@@ -7,7 +7,7 @@ import { ChatComponent } from './components/chat/chat.component';
 export const routes: Routes = [
     {
         path: '',
-        redirectTo: 'register',
+        redirectTo: 'game',
         pathMatch: 'full'
     },
     {

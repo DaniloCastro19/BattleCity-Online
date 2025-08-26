@@ -1,16 +1,11 @@
 
 services:
-  postgres:
-    image: postgres:17.5
-    container_name: battle-tanks-db
-    environment:
-      POSTGRES_USER: dansensei
-      POSTGRES_PASSWORD: dansensei19
-      POSTGRES_DB: battlecity
+  redis:
+    image: redis:8.2.1
     ports:
-      - "5432:5432"
+      - "6379:6379"
     volumes:
-      - postgres_data:/var/lib/postgresql/data
+      - redis-data:/data
 
 volumes:
-  postgres_data:
+  redis-data:

@@ -68,7 +68,7 @@ export class GameHubService {
     }
   }
 
-  async updatePlayerState(player: Player): Promise<void> {
+  async updatePlayerState(player: Partial<Player>): Promise<void> {
     try {
       await this.hub.invoke('UpdatePlayerState', player);
     } catch (error) {
