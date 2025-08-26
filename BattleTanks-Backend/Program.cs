@@ -26,7 +26,6 @@ builder.Services.AddSingleton<IMqttClientService>(provider =>
 );
 
 // Redis Configuration
-// builder.Services.AddSingleton<RedisSessionValidationMiddleware>();
 builder.Services.AddSingleton<IRedisService, RedisService>();
 builder.Services.AddSingleton<IConnectionMultiplexer>(sp =>
 {
@@ -103,104 +102,6 @@ if (app.Environment.IsDevelopment())
     app.UseSwagger();
     app.UseSwaggerUI();
 }
-
-// Auth Controllers
-app.MapPost("/api/auth/register", async (UserRegisterDTO dto, AppDbContext context) =>
-{
-    if (await context.Users.AnyAsync(user => user.Username == dto.username)) return Results.Conflict("User Already exist");
-    var (hash, salt) = PasswordHelper.CreatePasswordHash(dto.password);
-    var user = new User
-    {
-        Username = dto.username,
-        Email = dto.email,
-        PasswordHash = hash,
-        PasswordSalt = salt,
-    };
-    context.Users.Add(user);
-    await context.SaveChangesAsync();
-
-    return Results.Created();
-});
-
-app.MapPost("/api/auth/login", async (UserLoginDTO dto, AppDbContext context, IConfiguration config, IRedisService redisService) =>
-{
-    var user = await context.Users.FirstOrDefaultAsync(user => user.Email == dto.email);
-    if (user == null || !PasswordHelper.VerifyPassword(dto.password, user.PasswordHash, user.PasswordSalt)) return Results.Unauthorized();
-
-    var token = PasswordHelper.GenerateJwtToken(user, config);
-    var expiration = TimeSpan.FromHours(24);
-    await redisService.StoreSessionAsync(token, user.UserId.ToString(), expiration);
-    return Results.Ok(new { token });
-});
-
-app.MapPost("/api/auth/logout", async (HttpContext context, IRedisService redisService) =>
-{
-    var token = context.Request.Headers["Authorization"].FirstOrDefault()?.Split(" ").Last();
-    if (token != null)
-    {
-        await redisService.RemoveSessionAsync(token);
-    }
-    return Results.Ok(new { message = "Logged out successfully" });
-}).RequireAuthorization();
-
-app.MapGet("/api/auth/session/check", async (HttpContext context, IRedisService redisService) =>
-{
-
-    var token = context.Request.Headers["Authorization"].FirstOrDefault()?.Split(" ").Last();
-    if (token == null)
-    {
-        return Results.Unauthorized();
-    }
-
-    var isValid = await redisService.ValidateSessionAsync(token);
-    if (!isValid)
-    {
-        return Results.Unauthorized();
-    }
-    // get user info from token
-    var tokenHandler = new JwtSecurityTokenHandler();
-    var jwtToken = tokenHandler.ReadJwtToken(token);
-
-    var userIdClaim = jwtToken.Claims.FirstOrDefault(x => x.Type == "nameid");
-    var usernameClaim = jwtToken.Claims.FirstOrDefault(x => x.Type == "unique_name");
-
-
-    if (userIdClaim == null || usernameClaim == null)
-    {
-        return Results.Unauthorized();
-    }
-
-    var userId = userIdClaim.Value;
-    var username = usernameClaim.Value;
-
-
-    return Results.Ok(new
-    {
-        valid = true,
-        userId,
-        username,
-        expires = jwtToken.ValidTo
-    });
-
-}).RequireAuthorization();
-
-app.MapPost("/api/auth/session/invalidate-all", async (HttpContext context, IRedisService redisService) =>
-{
-    var userId = context.User.FindFirstValue(ClaimTypes.NameIdentifier);
-    if (userId == null)
-    {
-        return Results.Unauthorized();
-    }
-
-    var invalidatedCount = await redisService.InvalidateAllUserSessions(userId);
-
-    return Results.Ok(new
-    {
-        message = $"Invalidated {invalidatedCount} sessions",
-        invalidatedCount
-    });
-}).RequireAuthorization();
-
 
 // Room Controllers
 app.MapGet("/api/rooms", async (
