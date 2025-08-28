@@ -38,7 +38,11 @@ public class AuthController : ControllerBase
         _context.Users.Add(user);
         await _context.SaveChangesAsync();
 
-        return Created();
+        return CreatedAtAction(
+            nameof(GetUser),
+            new { id = user.UserId },
+            user
+        );
     }
 
     [HttpPost("login")]
@@ -123,5 +127,16 @@ public class AuthController : ControllerBase
             message = $"Invalidated {invalidatedCount} sessions",
             invalidatedCount
         });
+    }
+
+    [HttpGet("{id}")]
+    public async Task<IActionResult> GetUser(Guid id)
+    {
+        var user = await _context.Users.FindAsync(id);
+        if (user == null)
+        {
+            return NotFound();
+        }
+        return Ok(new { userId = user.UserId, username = user.Username, email = user.Email });
     }
 }
