@@ -62,7 +62,24 @@ export class AuthService {
   }
 
   isLoggedIn(): boolean {
-    return this.getToken() !== null;
+    const token = this.getToken();
+    if (!token) return false;
+
+    try {
+      const decoded: any = jwtDecode(token);
+      // Verify token expiration
+      const currentTime = Date.now() / 1000;
+      console.log(decoded);
+
+      if (decoded.exp < currentTime) {
+        this.logout();
+        return false;
+      }
+      return true;
+    } catch (e) {
+      console.error('Error decoding token', e);
+      return false;
+    }
   }
   
   getUsername(): string {

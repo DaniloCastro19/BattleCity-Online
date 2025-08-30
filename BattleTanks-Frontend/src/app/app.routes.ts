@@ -3,6 +3,8 @@ import { GameCanvasComponent } from './components/game-canvas/game-canvas.compon
 import { RegisterComponent } from './components/register/register.component';
 import { LoginComponent } from './components/login/login.component';
 import { ChatComponent } from './components/chat/chat.component';
+import { authGuard } from './core/guards/auth.guard';
+import { UnauthorizedComponent } from './components/unauthorized/unauthorized.component';
 
 export const routes: Routes = [
     {
@@ -12,11 +14,13 @@ export const routes: Routes = [
     },
     {
         path: 'lobby',
-        loadComponent: () => import('./components/waiting-room/waiting-room.component').then(c => c.WaitingRoomComponent)
+        loadComponent: () => import('./components/waiting-room/waiting-room.component').then(c => c.WaitingRoomComponent),
+        canActivate: [authGuard]
     },
     {
         path: 'game',
-        component: GameCanvasComponent
+        component: GameCanvasComponent,
+        canActivate: [authGuard]
     },
     {
         path: 'register',
@@ -28,6 +32,11 @@ export const routes: Routes = [
     },
     {
         path: 'chat',
-        component: ChatComponent
+        component: ChatComponent,
+        canActivate: [authGuard]
+    },
+    {
+        path: 'unauthorized',
+        component: UnauthorizedComponent,
     }
 ];
