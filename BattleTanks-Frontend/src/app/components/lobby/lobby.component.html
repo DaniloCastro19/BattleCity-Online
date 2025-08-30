@@ -1,0 +1,89 @@
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family=Roboto:ital,wght@0,100..900;1,100..900&display=swap" rel="stylesheet">
+
+<!-- TODO: Paginated Component -->
+<div class="lobby-container">
+    <div class="rooms-list">
+        <h1>Rooms online</h1>
+
+        <!-- Error messages  -->
+        @if (errorMessage){
+            <div class="error-alert">
+                {{errorMessage}}
+            </div>
+        }
+
+        <div class="page-selector">
+            <label class=""><strong>Rooms per pages:</strong></label>
+            <select class="page-selector-form" 
+                    [(ngModel)]="pageSize">
+                <option value="1">1</option>
+                <option value="2">2</option>
+                <option value="3">3</option>
+                <option value="4">4</option>
+                <option value="5">5</option>
+                <option value="6">6</option>
+                <option value="7">7</option>
+                <option value="8">8</option>
+                <option value="9">9</option>
+                <option value="10" selected>10</option>
+            </select>
+        </div>
+
+        <div class="list-group">
+            @if (rooms$ | async; as rooms) {
+                @for (room of rooms; track room.roomId) {
+                    <div class="room-card">
+                        <h3 class="room-name">{{room.name}}</h3>
+                        <h4 class="room-players">Players:{{room.currentPlayers || "0"}}/{{room.maxPlayers}}</h4>
+                        <span class="room-host"><strong>Host:</strong> {{room.hostName}}</span>
+                        <button class="join-btn" (click)="joinRoom(room.roomId)">Join</button>
+                    </div>
+                }
+            }
+            
+        </div>
+
+        <div class="pagination-controls">
+            <button class="prev-btn pag-btn" (click)="prevPage()" [disabled]="currentPage == 1">
+                Prev
+            </button>
+            <div>
+                <span class="n-pages">Page {{currentPage}} of {{totalPages}}</span>
+            </div>
+        
+            <button class="next-btn pag-btn" (click)="nextPage()" [disabled]="currentPage == totalPages">
+                Next
+            </button>
+        </div>
+    </div>
+
+<!-- Create room -->
+    <div class="create-container">
+        <h4>Create new room</h4>
+        <div class="card-body">
+            <input 
+                type="text" 
+                [(ngModel)]="newRoomName" 
+                placeholder="Room name"
+            >
+            <div class="maxPlayer-selector">
+                <select [(ngModel)]="maxPlayers">
+                    <option value="2">2 players</option>
+                    <option value="3">3 Players</option>
+                    <option value="4" selected>4 Players</option>
+                </select>
+                </div>
+                <button 
+                    class="createRoom-btn" 
+                    (click)="createRoom()"
+                    [disabled]="!newRoomName.trim()"
+                    >
+                    Create Room
+                </button>
+            </div>
+    </div>
+
+</div>

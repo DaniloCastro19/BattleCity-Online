@@ -9,7 +9,7 @@ import { CreateRoom, Room } from '../../models/room-model';
 @Injectable({
   providedIn: 'root'
 })
-export class WaitingRoomService {
+export class LobbyService {
   private apiUrl = `${environment.API_URL}/api/rooms`;
 
   constructor(private httpClient: HttpClient) { }

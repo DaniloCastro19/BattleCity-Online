@@ -14,7 +14,7 @@ export const routes: Routes = [
     },
     {
         path: 'lobby',
-        loadComponent: () => import('./components/waiting-room/waiting-room.component').then(c => c.WaitingRoomComponent),
+        loadComponent: () => import('./components/lobby/lobby.component').then(c => c.LobbyComponent),
         canActivate: [authGuard]
     },
     {

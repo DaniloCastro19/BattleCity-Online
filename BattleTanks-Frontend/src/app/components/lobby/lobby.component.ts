@@ -4,7 +4,7 @@ import { AsyncPipe } from '@angular/common';
 import { Router } from '@angular/router';
 import { map, Observable} from 'rxjs';
 import { CreateRoom } from '../../core/models/room-model';
-import { WaitingRoomService } from '../../core/services/waiting-room/waiting-room.service';
+import { LobbyService } from '../../core/services/lobby/lobby.service';
 import { HttpErrorResponse } from '@angular/common/http';
 import { AuthService } from '../../core/services/auth/auth.service';
 import { ChatComponent } from '../chat/chat.component';
@@ -12,10 +12,10 @@ import { ChatComponent } from '../chat/chat.component';
 @Component({
   selector: 'app-waiting-room',
   imports: [FormsModule, AsyncPipe, ReactiveFormsModule, ChatComponent],
-  templateUrl: './waiting-room.component.html',
-  styleUrl: './waiting-room.component.scss'
+  templateUrl: './lobby.component.html',
+  styleUrl: './lobby.component.scss'
 })
-export class WaitingRoomComponent implements OnInit{
+export class LobbyComponent implements OnInit{
 
   rooms$!:Observable<any[]>;
   newRoomName: string = '';
@@ -28,7 +28,7 @@ export class WaitingRoomComponent implements OnInit{
   totalCount: number = 0;
   totalPages: number = 0;
 
-  constructor(private roomService: WaitingRoomService, private router: Router, public authService: AuthService) {
+  constructor(private lobbyService: LobbyService, private router: Router, public authService: AuthService) {
 
   }
 
@@ -40,7 +40,7 @@ export class WaitingRoomComponent implements OnInit{
 
 
   loadRooms(): void {
-    this.rooms$ = this.roomService.getRooms(this.currentPage, this.pageSize).pipe(
+    this.rooms$ = this.lobbyService.getRooms(this.currentPage, this.pageSize).pipe(
       map( response => {
         this.totalCount = response.totalCount;
         this.totalPages = response.totalPages
@@ -79,7 +79,7 @@ export class WaitingRoomComponent implements OnInit{
       maxPlayers: this.maxPlayers
     };
 
-    this.roomService.createRooms(newRoom).subscribe({
+    this.lobbyService.createRooms(newRoom).subscribe({
       next: () => {
         this.loadRooms();
         this.newRoomName = '';
@@ -93,7 +93,7 @@ export class WaitingRoomComponent implements OnInit{
   joinRoom(roomId: string): void {
 
     console.log(roomId);
-    this.roomService.joinRoom(roomId).subscribe({
+    this.lobbyService.joinRoom(roomId).subscribe({
       next: () => {
         this.router.navigateByUrl("/game");
       },
