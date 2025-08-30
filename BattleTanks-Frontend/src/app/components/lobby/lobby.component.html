@@ -62,12 +62,13 @@
 
 <!-- Create room -->
     <div class="create-container">
-        <h4>Create new room</h4>
+        <h1>Create new room</h1>
         <div class="card-body">
             <input 
                 type="text" 
                 [(ngModel)]="newRoomName" 
                 placeholder="Room name"
+                class="input-group"
             >
             <div class="maxPlayer-selector">
                 <select [(ngModel)]="maxPlayers">

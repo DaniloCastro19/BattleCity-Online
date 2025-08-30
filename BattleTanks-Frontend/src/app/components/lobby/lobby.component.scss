@@ -1,10 +1,9 @@
 .lobby-container {
     display: flex;
     flex-direction: row;
-    width: 100%;
-    height: 100vh;
+    align-items: center;
+    justify-content: center;
     padding: 10px;
-    background: #f5f7fa;
     gap: 20px;
     font-family: Roboto;
 }
@@ -21,7 +20,7 @@
 }
 
 .rooms-list {
-    width: 100%;
+    width: 900px;
     background: #fff;
     box-shadow: 0 2px 10px rgba(0,0,0,0.1);
     display: flex;
@@ -29,45 +28,6 @@
     align-items: center;
     gap: 20px;
 }
-
-.create-container {
-    width: 100%;
-    background: #fff;
-    margin-top: 20px;
-}
-
-.page-selector{
-    display: flex;
-    flex-direction: row;
-    gap: 5px;
-}
-
-.list-group{
-    display: inline-grid;
-    grid-template-columns: auto auto auto auto auto;
-    padding: 10px;
-    align-items: center;
-    justify-content: center;
-    gap: 5px;
-}
-.room-card{
-    padding: 10px;
-    background-color: aliceblue;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 10px;
-    border: 3px solid rgb(97, 48, 233);
-    border-radius: 5px;
-}
-
-.pagination-controls{
-    display: flex;
-    align-items: center;
-    flex-direction: row;
-    gap: 10px;
-}
-
 
 .join-btn{
     width: 100%;
@@ -98,6 +58,107 @@
     cursor: pointer;
     margin-top: 10px;
 }
+
 .pag-btn:hover{
     background: #4f90fa;
+}
+
+.create-container {
+    max-height: 500px;
+    max-width: 500px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    font-family: Roboto;
+    width: 100%;
+    background: #fff;
+    margin-top: 20px;
+}
+
+.page-selector{
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 5px;
+}
+
+.list-group{
+    display: inline-grid;
+    grid-template-columns: auto auto auto auto auto;
+    padding: 10px;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+}
+
+.room-card{
+    padding: 10px;
+    background-color: aliceblue;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+    border: 3px solid rgb(97, 48, 233);
+    border-radius: 5px;
+}
+
+.card-body{
+    font-family: Roboto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+}
+
+select,
+::picker(select) {
+  appearance: base-select;
+}
+
+select {
+  border: 2px solid #dddddd;
+  background: #eeeeee;
+  padding: 10px;
+  transition: 0.4s;
+}
+
+.createRoom-btn{
+    max-width: 300px;
+    background: #0025b7;
+    color: white;
+    border: none;
+    padding: 12px;
+    border-radius: 4px;
+    font-size: 16px;
+    font-weight: 500;
+    cursor: pointer;
+    margin-top: 10px;
+}
+
+.createRoom-btn:hover {
+    background: #4a6cf7;
+}
+
+
+.pagination-controls{
+    display: flex;
+    align-items: center;
+    flex-direction: row;
+    gap: 10px;
+}
+
+.input-group {
+    margin-bottom: 15px;
+    width: 100%;
+    padding: 12px 15px;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    font-size: 16px;
+    box-sizing: border-box;
+}
+
+.input-group:focus {
+    border-color: #4a6cf7;
+    outline: none;
 }
