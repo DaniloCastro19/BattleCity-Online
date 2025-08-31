@@ -10,6 +10,7 @@ var builder = WebApplication.CreateBuilder(args);
 // DB Configuration
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection")));
+AppContext.SetSwitch("Npgsql.EnableLegacyTimestampBehavior", true);
 
 // MQTT Configuration
 builder.Services.Configure<MqttSettings>(builder.Configuration.GetSection("MqttSettings"));

@@ -7,11 +7,10 @@ import { CreateRoom } from '../../core/models/room-model';
 import { LobbyService } from '../../core/services/lobby/lobby.service';
 import { HttpErrorResponse } from '@angular/common/http';
 import { AuthService } from '../../core/services/auth/auth.service';
-import { ChatComponent } from '../chat/chat.component';
 
 @Component({
   selector: 'app-waiting-room',
-  imports: [FormsModule, AsyncPipe, ReactiveFormsModule, ChatComponent],
+  imports: [FormsModule, AsyncPipe, ReactiveFormsModule],
   templateUrl: './lobby.component.html',
   styleUrl: './lobby.component.scss'
 })

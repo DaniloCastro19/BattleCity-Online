@@ -27,8 +27,17 @@ namespace BattleTanks_Backend.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
                     b.Property<int>("CurrentPlayers")
                         .HasColumnType("integer");
+
+                    b.Property<DateTime?>("GameStartedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("HostId")
+                        .HasColumnType("uuid");
 
                     b.Property<string>("HostName")
                         .IsRequired()
@@ -45,6 +54,8 @@ namespace BattleTanks_Backend.Migrations
                         .HasColumnType("integer");
 
                     b.HasKey("RoomId");
+
+                    b.HasIndex("HostId");
 
                     b.HasIndex("Name", "HostName", "CurrentPlayers", "MaxPlayers");
 
@@ -76,6 +87,17 @@ namespace BattleTanks_Backend.Migrations
                     b.HasKey("UserId");
 
                     b.ToTable("Users");
+                });
+
+            modelBuilder.Entity("GameRoom", b =>
+                {
+                    b.HasOne("User", "Host")
+                        .WithMany()
+                        .HasForeignKey("HostId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Host");
                 });
 #pragma warning restore 612, 618
         }
