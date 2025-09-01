@@ -46,7 +46,7 @@ export class GameHubService {
     });
   }
 
- async connect(): Promise<void> {
+  async connect(): Promise<void> {
     if (this.hub.state !== 'Connected'){
       try {
         await this.hub.start();

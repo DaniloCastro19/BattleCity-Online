@@ -94,7 +94,7 @@ export class LobbyComponent implements OnInit{
     console.log(roomId);
     this.lobbyService.joinRoom(roomId).subscribe({
       next: () => {
-        this.router.navigateByUrl("/game");
+        this.router.navigate(["/room", roomId]);
       },
       error: (error) => {
         this.handleError(error);

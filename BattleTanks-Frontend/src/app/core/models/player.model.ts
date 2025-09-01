@@ -15,3 +15,9 @@ export interface Player {
     score:number;
     status: PlayerStatus;
 }
+
+export interface PlayerInfo {
+  userId: string;
+  username: string;
+  isHost: boolean;
+}

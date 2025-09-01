@@ -69,7 +69,6 @@ export class AuthService {
       const decoded: any = jwtDecode(token);
       // Verify token expiration
       const currentTime = Date.now() / 1000;
-      console.log(decoded);
 
       if (decoded.exp < currentTime) {
         this.logout();
@@ -89,7 +88,6 @@ export class AuthService {
     
     try {
       const decoded: any = jwtDecode(token);
-      console.log(decoded);
       
       return decoded.unique_name || 'Guest';
     } catch (e) {

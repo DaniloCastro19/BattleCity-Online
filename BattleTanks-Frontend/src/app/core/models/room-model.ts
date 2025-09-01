@@ -1,3 +1,5 @@
+import { PlayerInfo } from "./player.model";
+
 export interface Room {
     roomId:string;
     name:string;
@@ -5,6 +7,8 @@ export interface Room {
     maxPlayers:number;
     currentPlayers:number;
     status: string;
+    players: PlayerInfo[];
+
 }
 
 export interface CreateRoom{

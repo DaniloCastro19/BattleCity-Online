@@ -1,0 +1,38 @@
+<div class="waiting-room-container">
+  <div class="room-header">
+    <h2>Room: {{ room?.name }}</h2>
+    <div class="room-info">
+      <span>Players online: {{ room?.currentPlayers }}/{{ room?.maxPlayers }}</span>
+      <span>Host: {{ room?.hostName }}</span>
+      <span>State: {{ room?.status }}</span>
+    </div>
+  </div>
+
+  <div class="room-content">
+    <div class="players-section">
+      <h3>Players in room</h3>
+      <div class="players-list">
+        @for (player of room?.players; track $index) {
+            <div class="player-card">
+                <span class="player-name">{{ player.username }}</span>
+                @if (player.isHost) {
+                    <span class="host-badge">Host</span>
+                }
+            </div>
+        }
+      </div>
+      
+      <div class="room-actions">
+        <button (click)="leaveRoom()" class="btn btn-danger">Leave room</button>
+         <!-- @if () {
+
+        } -->
+        <button (click)="startGame()" class="btn btn-primary">Start match</button>
+      </div>
+    </div>
+
+    <div class="chat-section">
+      <app-chat></app-chat>
+    </div>
+  </div>
+</div>

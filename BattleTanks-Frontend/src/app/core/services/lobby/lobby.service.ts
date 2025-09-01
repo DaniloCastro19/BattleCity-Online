@@ -4,6 +4,7 @@ import { HttpClient, HttpHeaders, HttpParams, ɵHttpInterceptingHandler } from '
 import { Observable, tap } from 'rxjs';
 import { PaginatedRoomResponse } from '../../models/pagination.models';
 import { CreateRoom, Room } from '../../models/room-model';
+import { AuthUtilities } from '../../../shared/utilities/AuthUtilities';
 
 
 @Injectable({
@@ -12,13 +13,9 @@ import { CreateRoom, Room } from '../../models/room-model';
 export class LobbyService {
   private apiUrl = `${environment.API_URL}/api/rooms`;
 
-  constructor(private httpClient: HttpClient) { }
 
+  constructor(private httpClient: HttpClient, private authUtilities: AuthUtilities) { }
 
-  private getHeaders(): HttpHeaders {
-    const token = localStorage.getItem("auth_token");
-    return new HttpHeaders().set('Authorization', `Bearer ${token}`);
-  }
 
   getRooms(page: number = 1, pageSize: number = 10): Observable<PaginatedRoomResponse>{
     const startTime = performance.now();
@@ -44,7 +41,7 @@ export class LobbyService {
 
   createRooms(body:CreateRoom): Observable<any>{
     const startTime = performance.now();
-    return this.httpClient.post(`${this.apiUrl}`, body, {headers:this.getHeaders()})
+    return this.httpClient.post(`${this.apiUrl}`, body, {headers:this.authUtilities.getHeaders()})
     .pipe(
       tap({
         next: () => {
@@ -61,7 +58,7 @@ export class LobbyService {
 
   joinRoom(roomId: string): Observable<any> {
     const startTime = performance.now();
-    return this.httpClient.post(`${this.apiUrl}/${roomId}/join`, {}, { headers: this.getHeaders() }).pipe(
+    return this.httpClient.post(`${this.apiUrl}/${roomId}/join`, {}, { headers: this.authUtilities.getHeaders() }).pipe(
       tap({
         next: () => {
           const duration = performance.now() - startTime;

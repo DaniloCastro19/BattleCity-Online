@@ -86,9 +86,7 @@ public class RoomsController : ControllerBase
     [HttpGet("{roomId}")]
     public async Task<IActionResult> GetRoomDetails(Guid roomId)
     {
-        var room = await _context.GameRooms
-
-            .FirstOrDefaultAsync(r => r.RoomId == roomId);
+        var room = await _context.GameRooms.FirstOrDefaultAsync(r => r.RoomId == roomId);
 
         if (room == null) return NotFound("Room not found");
 
@@ -156,7 +154,6 @@ public class RoomsController : ControllerBase
         var userUID = Guid.Parse(userId);
 
         var room = await _context.GameRooms
-            // .Include(room => room.Players)
             .FirstOrDefaultAsync(room => room.RoomId == roomId);
 
         if (room == null) return NotFound("Room not found");
@@ -181,6 +178,7 @@ public class RoomsController : ControllerBase
                 return Ok(new { Message = "Room deleted as no players remain" });
             }
         }
+        room.RemovePlayer(userUID);
         return Ok(new { Message = "Left room successfully" });
     }
 

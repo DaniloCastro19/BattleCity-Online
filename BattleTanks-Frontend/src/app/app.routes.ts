@@ -9,7 +9,7 @@ import { UnauthorizedComponent } from './components/unauthorized/unauthorized.co
 export const routes: Routes = [
     {
         path: '',
-        redirectTo: 'game',
+        redirectTo: 'login',
         pathMatch: 'full'
     },
     {
@@ -17,6 +17,12 @@ export const routes: Routes = [
         loadComponent: () => import('./components/lobby/lobby.component').then(c => c.LobbyComponent),
         canActivate: [authGuard]
     },
+    {
+        path: 'room/:id',
+        loadComponent: () => import('./components/waiting-room/waiting-room.component').then(c => c.WaitingRoomComponent),
+        canActivate: [authGuard]
+    },
+
     {
         path: 'game',
         component: GameCanvasComponent,
