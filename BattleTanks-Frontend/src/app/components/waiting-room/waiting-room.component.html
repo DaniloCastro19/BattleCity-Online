@@ -1,9 +1,9 @@
 <div class="waiting-room-container">
   <div class="room-header">
-    <h2>Room: {{ room?.name }}</h2>
+    <h2>Room: {{ roomDetails()!.name }}</h2>
     <div class="room-info">
-      <span>Players online: {{ room?.currentPlayers }}/{{ room?.maxPlayers }}</span>
-      <span>Host: {{ room?.hostName }}</span>
+      <span>Players online: {{ roomDetails()!.currentPlayers }}/{{ roomDetails()!.maxPlayers }}</span>
+      <span>Host: {{ roomDetails()!.hostName }}</span>
     </div>
   </div>
 
@@ -11,7 +11,7 @@
     <div class="players-section">
       <h3>Players in room</h3>
       <div class="players-list">
-        @for (player of room?.players; track $index) {
+        @for (player of roomDetails()!.players; track player.userId) {
             <div class="player-card">
                 <span class="player-name">{{ player.username }}</span>
                 @if (player.isHost) {
@@ -23,8 +23,10 @@
       
       <div class="room-actions">
         <button (click)="leaveRoom()" class="btn btn-danger">Leave room</button>
-
-        <button (click)="startGame()" class="btn btn-primary">Start match</button>
+        @if (isHost()) {
+          <button (click)="startGame()" class="btn btn-primary">Start match</button>
+        }
+        
       </div>
     </div>
 

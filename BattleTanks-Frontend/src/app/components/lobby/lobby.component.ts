@@ -1,8 +1,8 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit } from '@angular/core';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { AsyncPipe } from '@angular/common';
 import { Router } from '@angular/router';
-import { map, Observable} from 'rxjs';
+import { interval, map, Observable, Subscription} from 'rxjs';
 import { CreateRoom } from '../../core/models/room-model';
 import { LobbyService } from '../../core/services/lobby/lobby.service';
 import { HttpErrorResponse } from '@angular/common/http';
@@ -14,9 +14,10 @@ import { AuthService } from '../../core/services/auth/auth.service';
   templateUrl: './lobby.component.html',
   styleUrl: './lobby.component.scss'
 })
-export class LobbyComponent implements OnInit{
+export class LobbyComponent implements OnInit, OnDestroy{
 
   rooms$!:Observable<any[]>;
+  private roomSubscription: Subscription | null = null;
   newRoomName: string = '';
   maxPlayers: number = 4;
   errorMessage: string = '';
@@ -33,10 +34,16 @@ export class LobbyComponent implements OnInit{
 
   ngOnInit(): void {
     this.loadRooms();
-    console.log(this.rooms$);
+    this.roomSubscription = interval(5000).subscribe(() => {
+      this.loadRooms();
+    });
   }
 
-
+  ngOnDestroy(): void {
+    if (this.roomSubscription) {
+      this.roomSubscription.unsubscribe();
+    }
+  }
 
   loadRooms(): void {
     this.rooms$ = this.lobbyService.getRooms(this.currentPage, this.pageSize).pipe(

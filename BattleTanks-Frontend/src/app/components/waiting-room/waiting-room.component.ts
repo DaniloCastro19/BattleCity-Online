@@ -19,11 +19,10 @@ export class WaitingRoomComponent implements OnInit, OnDestroy{
 
   room: Room | null = null;
   currentUser: any;
-  isHost: boolean = false;
-  canStartGame: boolean = false;
   private roomSubscription: Subscription | null = null;
   private waitingRoomStore = inject(WaitingRoomStore);
   roomDetails = this.waitingRoomStore.roomDetails;
+  isHost = this.waitingRoomStore.isHost;
 
   constructor(
     private route: ActivatedRoute,
@@ -36,8 +35,7 @@ export class WaitingRoomComponent implements OnInit, OnDestroy{
       userId: this.authService.getUserId()
     }
     this.waitingRoomStore.setUserId(this.currentUser.userId);
-    this.isHost = this.waitingRoomStore.isHost();
-    this.canStartGame= this.waitingRoomStore.canStartGame();
+    console.log(`Host value on constructor: ${this.isHost}`);
   }
 
   ngOnInit(): void {
@@ -47,11 +45,16 @@ export class WaitingRoomComponent implements OnInit, OnDestroy{
       return;
     }
     this.loadRoomDetails(roomId);
+
+    this.roomSubscription = interval(5000).subscribe(() => {
+      this.loadRoomDetails(roomId);
+    })
   }
 
   loadRoomDetails(roomId: string): void {
     this.roomService.getRoomDetails(roomId).subscribe({
       next: (details) => {
+        console.log(details);
         this.waitingRoomStore.updateRoomDetails(details);
       },
       error: (error) => {

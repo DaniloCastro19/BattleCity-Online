@@ -17,11 +17,7 @@ export const WaitingRoomStore = signalStore(
     withState(initialState),
 
     withComputed(({roomDetails, userId}) => ({
-        
         isHost: computed(() => roomDetails()?.hostId === userId()),
-        canStartGame: computed(() =>
-            roomDetails()?.hostId === userId() &&
-            roomDetails()?.status === 'Waiting')
     })),
     withMethods((store) => ({
         updateRoomDetails(roomDetails: Room) {
@@ -30,6 +26,10 @@ export const WaitingRoomStore = signalStore(
 
         setUserId(userId: string) {
             patchState(store, {userId: userId})
+        },
+
+        clearState() {
+            patchState(store, initialState)
         }
     }))
 
