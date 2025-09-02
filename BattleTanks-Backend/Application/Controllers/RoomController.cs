@@ -16,9 +16,11 @@ public class RoomsController : ControllerBase
         _context = context;
     }
 
+    [Authorize(AuthenticationSchemes = JwtBearerDefaults.AuthenticationScheme)]
     [HttpGet]
     public async Task<IActionResult> GetRooms([FromQuery] int page = 1, [FromQuery] int pageSize = 10)
     {
+
         int PAGINATION_LIMIT = 10;
         if (page < 1) page = 1;
         if (pageSize < 1 || pageSize > PAGINATION_LIMIT) pageSize = PAGINATION_LIMIT;
@@ -78,8 +80,7 @@ public class RoomsController : ControllerBase
 
         _context.GameRooms.Add(room);
         await _context.SaveChangesAsync();
-
-        return CreatedAtAction(nameof(GetRoomDetails), new {roomId = room.RoomId}, null);
+        return CreatedAtAction(nameof(GetRoomDetails), new {roomId = room.RoomId}, room);
     }
 
     [Authorize(AuthenticationSchemes = JwtBearerDefaults.AuthenticationScheme)]
@@ -158,27 +159,15 @@ public class RoomsController : ControllerBase
 
         if (room == null) return NotFound("Room not found");
 
-        // if host left, reasign a new one or close room
+        // if host left, delete the room
         if (room.HostId == userUID)
         {
-            // Search for a new host among players in room
-            var newHost = room.Players.FirstOrDefault(p => p.UserId != userUID);
-            
-            if (newHost != null)
-            {
-                var newHostUser = await _context.Users.FindAsync(newHost.UserId);
-                room.HostId = newHost.UserId;
-                room.HostName = newHostUser?.Username ?? "Unknown";
-            }
-            else
-            {
-                // If there are no more players left, delete room
-                _context.GameRooms.Remove(room);
-                await _context.SaveChangesAsync();
-                return Ok(new { Message = "Room deleted as no players remain" });
-            }
+            _context.GameRooms.Remove(room);
+            await _context.SaveChangesAsync();
+            return Ok(new { Message = "Host cancelled the room" });
         }
-        room.RemovePlayer(userUID);
+        room.CurrentPlayers--;
+        await _context.SaveChangesAsync();
         return Ok(new { Message = "Left room successfully" });
     }
 

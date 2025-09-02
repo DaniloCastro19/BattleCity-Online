@@ -23,7 +23,7 @@ export class LobbyService {
     .set('page', page.toString())
     .set('pageSize', pageSize.toString());
 
-    return this.httpClient.get<PaginatedRoomResponse>(`${this.apiUrl}`, {params: params})
+    return this.httpClient.get<PaginatedRoomResponse>(`${this.apiUrl}`, {headers: this.authUtilities.getHeaders(),params: params})
     .pipe(
       tap({
           next: (response) => {
@@ -44,7 +44,7 @@ export class LobbyService {
     return this.httpClient.post(`${this.apiUrl}`, body, {headers:this.authUtilities.getHeaders()})
     .pipe(
       tap({
-        next: () => {
+        next: (response: any) => {
           const duration = performance.now() - startTime;
           console.log("Rooms created. Request duration: ", duration);
         },

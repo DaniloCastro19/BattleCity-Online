@@ -47,15 +47,5 @@ public class GameRoom
         Players.Add(new GameRoomPlayer { UserId = user.UserId, GameRoomId = RoomId });
         CurrentPlayers++;
     }
-    
-    public void RemovePlayer(Guid userId)
-    {
-        var player = Players.FirstOrDefault(p => p.UserId == userId);
-        if (player != null)
-        {
-            Players.Remove(player);
-            CurrentPlayers--;
-        }
-    }
 
 }

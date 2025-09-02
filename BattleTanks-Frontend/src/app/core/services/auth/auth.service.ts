@@ -39,7 +39,7 @@ export class AuthService {
           next: (response: any) => {
             console.log(response);
             if (response.token){
-              localStorage.setItem('auth_token', response.token);
+              sessionStorage.setItem('auth_token', response.token);
               console.log("User logged succesfully");
             }
           },
@@ -53,12 +53,12 @@ export class AuthService {
   }
 
   logout(): void {
-    localStorage.removeItem('auth_token');
+    sessionStorage.removeItem('auth_token');
     // TODO: Redirection
   }
 
   getToken(): string | null {
-    return localStorage.getItem('auth_token');
+    return sessionStorage.getItem('auth_token');
   }
 
   isLoggedIn(): boolean {

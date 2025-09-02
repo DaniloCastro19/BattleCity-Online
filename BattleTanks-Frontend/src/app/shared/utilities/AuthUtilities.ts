@@ -7,7 +7,7 @@ import { Injectable } from "@angular/core";
 export class AuthUtilities{
     
   getHeaders(): HttpHeaders {
-    const token = localStorage.getItem("auth_token");
+    const token = sessionStorage.getItem("auth_token");
     return new HttpHeaders().set('Authorization', `Bearer ${token}`);
   }
 }

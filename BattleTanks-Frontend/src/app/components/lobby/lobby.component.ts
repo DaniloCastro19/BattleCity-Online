@@ -70,6 +70,7 @@ export class LobbyComponent implements OnInit{
     }
   }
 
+  // FIX 
   createRoom(): void {
     if (!this.newRoomName.trim()) return;
     
@@ -79,7 +80,9 @@ export class LobbyComponent implements OnInit{
     };
 
     this.lobbyService.createRooms(newRoom).subscribe({
-      next: () => {
+      next: (response) => {
+        console.log("response on component: ", response);
+        this.router.navigate(["/room", response.roomId])
         this.loadRooms();
         this.newRoomName = '';
       },
