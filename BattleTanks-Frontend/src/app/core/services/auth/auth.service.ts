@@ -93,7 +93,21 @@ export class AuthService {
     } catch (e) {
       console.error('Error decoding token', e);
       return 'Guest';
+    }
   }
-}
 
+  getUserId(): string | null {
+    const token = this.getToken();
+    
+    if (!token) return null;
+    
+    try {
+      const decoded: any = jwtDecode(token);
+      
+      return decoded.nameid || null;
+    } catch (e) {
+      console.error('Error decoding token', e);
+      return null;
+    }
+  }
 }

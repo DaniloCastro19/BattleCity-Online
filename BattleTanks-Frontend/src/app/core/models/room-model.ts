@@ -4,6 +4,7 @@ export interface Room {
     roomId:string;
     name:string;
     hostName:string;
+    hostId: string;
     maxPlayers:number;
     currentPlayers:number;
     status: string;
@@ -14,5 +15,4 @@ export interface Room {
 export interface CreateRoom{
     name:string;
     maxPlayers:number;
-    
 }

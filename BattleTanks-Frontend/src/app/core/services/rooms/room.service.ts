@@ -28,7 +28,7 @@ export class RoomService {
     return this.httpClient.post(`${this.baseUrl}/${roomId}/leave`, {}, {headers: this.authUtilities.getHeaders()});
   }
 
-  startGame(roomId: string): Observable<any> {
+  startGame(roomId: string | undefined): Observable<any> {
     return this.httpClient.post(`${this.baseUrl}/${roomId}/start`, {}, {headers: this.authUtilities.getHeaders()});
   }
 
