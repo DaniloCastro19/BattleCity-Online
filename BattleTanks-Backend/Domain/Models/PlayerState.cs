@@ -17,6 +17,7 @@ public class PlayerState
     public PlayerState() { }
     public string SessionId { get; set; }
     public string UserId { get; set; }
+    public string MatchId { get; set; }
     public string ConnectionId { get; set; }
     public int? Hearts { get; set; }
     public Position Position { get; set; }
@@ -24,6 +25,8 @@ public class PlayerState
     public int? Score { get; set; }
     public int? Ammo { get; set; }
     public string Status { get; set; } = "alive";
+    public DateTime JoinedAt { get; set; } = DateTime.UtcNow;
+    public DateTime LastUpdated { get; set; } = DateTime.UtcNow;
 }
 
 

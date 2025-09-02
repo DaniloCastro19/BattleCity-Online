@@ -6,6 +6,7 @@ public class AppDbContext : DbContext
 
     public DbSet<User> Users { get; set; }
     public DbSet<GameRoom> GameRooms { get; set; }
+    public DbSet<GameMatch> GameMatches { get; set; }
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);

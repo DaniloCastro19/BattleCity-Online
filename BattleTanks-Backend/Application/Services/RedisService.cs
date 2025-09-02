@@ -30,6 +30,46 @@ public class RedisService : IRedisService
         return players;
     }
 
+    public async Task<IEnumerable<PlayerState>> GetPlayerByMatchId(Guid matchId)
+    {
+        var server = _redisMultiplexer.GetServer(_redisMultiplexer.GetEndPoints().First());
+
+        var keys = server.Keys(pattern: "player:*").ToArray();
+
+        var players = new List<PlayerState>();
+
+        foreach (var key in keys)
+        {
+            var playerData = await _redis.StringGetAsync(key);
+            if (!playerData.IsNullOrEmpty)
+            {
+                var player = JsonSerializer.Deserialize<PlayerState>(playerData);
+                var matchIdToString = matchId.ToString();
+                if (player?.MatchId == matchIdToString)
+                {
+                    players.Add(player);
+                }
+            }
+        }
+        return players;
+    }
+
+    public async Task<bool> RemovePlayerByMatchId(Guid matchId)
+    {
+
+        var players = await GetPlayerByMatchId(matchId);
+        var success = true;
+
+        foreach (var player in players)
+        {
+            if (!await _redis.KeyDeleteAsync($"player:{player.SessionId}"))
+            {
+                success = false;
+            }
+        }
+        return success;
+    }
+
     public async Task<PlayerState> GetPlayerStateAsync(string sessionId)
     {
         var playerData = await _redis.StringGetAsync($"player:{sessionId}");

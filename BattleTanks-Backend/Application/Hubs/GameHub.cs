@@ -3,23 +3,30 @@ using Microsoft.AspNetCore.SignalR;
 
 public class GameHub : Hub
 {
-    // public static readonly ConcurrentDictionary<string, PlayerState> _players = new ConcurrentDictionary<string, PlayerState>();
     private const string GameRoom = "BattleCityRoomMark1";
     private readonly IRedisService _redisService;
+    private readonly AppDbContext _context;
 
-    public GameHub(IRedisService redisService)
+    public GameHub(IRedisService redisService, AppDbContext context)
     {
         _redisService = redisService;
+        _context = context;
     }
 
     public override async Task OnConnectedAsync()
     {
-        await Groups.AddToGroupAsync(Context.ConnectionId, GameRoom);
         await base.OnConnectedAsync();
     }
     public override async Task OnDisconnectedAsync(Exception? ex)
     {
-        await Groups.RemoveFromGroupAsync(Context.ConnectionId, GameRoom);
+        var playerStates = await _redisService.GetAllPlayersAsync();
+        var player = playerStates.FirstOrDefault(player => player.ConnectionId == Context.ConnectionId);
+
+        if (player != null)
+        {
+            await _redisService.RemovePlayerStateAsync(player.SessionId);
+            await Clients.OthersInGroup(player.MatchId.ToString()).SendAsync("PlayerDisconnected", player.SessionId);
+        }
         await base.OnDisconnectedAsync(ex);
     }
     public async Task RegisterPlayer(PlayerState playerState)
