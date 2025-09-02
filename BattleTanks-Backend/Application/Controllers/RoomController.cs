@@ -87,7 +87,10 @@ public class RoomsController : ControllerBase
     [HttpGet("{roomId}")]
     public async Task<IActionResult> GetRoomDetails(Guid roomId)
     {
-        var room = await _context.GameRooms.FirstOrDefaultAsync(r => r.RoomId == roomId);
+        var room = await _context.GameRooms
+        .Include(room => room.Players)
+        .ThenInclude(player => player.User)
+        .FirstOrDefaultAsync(r => r.RoomId == roomId);
 
         if (room == null) return NotFound("Room not found");
 

@@ -11,8 +11,8 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 namespace BattleTanks_Backend.Migrations
 {
     [DbContext(typeof(AppDbContext))]
-    [Migration("20250902192539_FixToGameRoomRelations")]
-    partial class FixToGameRoomRelations
+    [Migration("20250902205858_FixGamePlayersRelation")]
+    partial class FixGamePlayersRelation
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)

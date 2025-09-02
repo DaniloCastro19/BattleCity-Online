@@ -5,7 +5,7 @@
 namespace BattleTanks_Backend.Migrations
 {
     /// <inheritdoc />
-    public partial class FixPlayersMappingONGameRoom : Migration
+    public partial class FixGamePlayersRelation : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
