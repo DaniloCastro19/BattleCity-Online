@@ -29,7 +29,6 @@ public class GameRoom
 
     public DateTime? GameStartedAt { get; set; }
 
-    [NotMapped]
     public virtual ICollection<GameRoomPlayer> Players { get; set; } = new List<GameRoomPlayer>();
 
    public bool IsFull() => CurrentPlayers >= MaxPlayers;

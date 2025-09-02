@@ -28,13 +28,13 @@ namespace BattleTanks_Backend.Migrations
                         .HasColumnType("uuid");
 
                     b.Property<DateTime>("CreatedAt")
-                        .HasColumnType("timestamp with time zone");
+                        .HasColumnType("timestamp without time zone");
 
                     b.Property<int>("CurrentPlayers")
                         .HasColumnType("integer");
 
                     b.Property<DateTime?>("GameStartedAt")
-                        .HasColumnType("timestamp with time zone");
+                        .HasColumnType("timestamp without time zone");
 
                     b.Property<Guid>("HostId")
                         .HasColumnType("uuid");
@@ -60,6 +60,24 @@ namespace BattleTanks_Backend.Migrations
                     b.HasIndex("Name", "HostName", "CurrentPlayers", "MaxPlayers");
 
                     b.ToTable("GameRooms");
+                });
+
+            modelBuilder.Entity("GameRoomPlayer", b =>
+                {
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("GameRoomId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("JoinedAt")
+                        .HasColumnType("timestamp without time zone");
+
+                    b.HasKey("UserId", "GameRoomId");
+
+                    b.HasIndex("GameRoomId");
+
+                    b.ToTable("GameRoomPlayer");
                 });
 
             modelBuilder.Entity("User", b =>
@@ -92,12 +110,43 @@ namespace BattleTanks_Backend.Migrations
             modelBuilder.Entity("GameRoom", b =>
                 {
                     b.HasOne("User", "Host")
-                        .WithMany()
+                        .WithMany("HostedGameRooms")
                         .HasForeignKey("HostId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.Navigation("Host");
+                });
+
+            modelBuilder.Entity("GameRoomPlayer", b =>
+                {
+                    b.HasOne("GameRoom", "GameRoom")
+                        .WithMany("Players")
+                        .HasForeignKey("GameRoomId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("User", "User")
+                        .WithMany("GameRooms")
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("GameRoom");
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("GameRoom", b =>
+                {
+                    b.Navigation("Players");
+                });
+
+            modelBuilder.Entity("User", b =>
+                {
+                    b.Navigation("GameRooms");
+
+                    b.Navigation("HostedGameRooms");
                 });
 #pragma warning restore 612, 618
         }
