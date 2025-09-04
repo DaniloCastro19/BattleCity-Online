@@ -1,4 +1,5 @@
 using System.Collections.Concurrent;
+using System.Formats.Asn1;
 using Microsoft.AspNetCore.SignalR;
 
 public class GameHub : Hub
@@ -31,29 +32,31 @@ public class GameHub : Hub
     }
     public async Task RegisterPlayer(PlayerState playerState)
     {
-
         playerState.ConnectionId = Context.ConnectionId;
         if (await _redisService.StorePlayerStateAsync(playerState))
         {
-            await Clients.Group(GameRoom).SendAsync("PlayerRegistered", playerState);
-            var allPlayers = await _redisService.GetAllPlayersAsync();
-            await Clients.Caller.SendAsync("CurrentPlayers", allPlayers);
+            await Clients.Group(playerState.MatchId.ToString()).SendAsync("PlayerRegistered", playerState);
+            var matchUUID = Guid.Parse(playerState.MatchId);
+            var matchPlayers = await _redisService.GetPlayersByMatchId(matchUUID);
+            await Clients.Caller.SendAsync("CurrentPlayers", matchPlayers);
         }
     }
 
-    public async Task UpdatePlayerState(PlayerState playerState)
+    public async Task UpdatePlayerState(PlayerStateUpdate update)
     {
-        var existingPlayer = await _redisService.GetPlayerStateAsync(playerState.SessionId);
+        var existingPlayer = await _redisService.GetPlayerStateAsync(update.SessionId);
         if (existingPlayer != null)
         {
-            existingPlayer.Hearts = playerState.Hearts;
-            existingPlayer.Position = playerState.Position;
-            existingPlayer.Direction = playerState.Direction;
-            existingPlayer.Score = playerState.Score;
-            existingPlayer.Ammo = playerState.Ammo;
-            existingPlayer.Status = playerState.Status;
+            existingPlayer.Hearts = update.Hearts;
+            existingPlayer.Position = update.Position;
+            existingPlayer.Direction = update.Direction;
+            existingPlayer.Score = update.Score;
+            existingPlayer.Ammo = update.Ammo;
+            existingPlayer.Status = update.Status;
+            existingPlayer.LastUpdated = DateTime.UtcNow;
+
             await _redisService.StorePlayerStateAsync(existingPlayer);
-            await Clients.OthersInGroup(GameRoom).SendAsync("PlayerStateUpdated", existingPlayer);
+            await Clients.OthersInGroup(existingPlayer.MatchId.ToString()).SendAsync("PlayerStateUpdated", existingPlayer);
         }
     }
 
@@ -62,7 +65,7 @@ public class GameHub : Hub
         var player = await _redisService.GetPlayerStateAsync(sessionId);
         if (player != null && player.Ammo > 0)
         {
-            await Clients.Group(GameRoom).SendAsync("BulletFired", sessionId, bullet);
+            await Clients.Group(player.MatchId.ToString()).SendAsync("BulletFired", sessionId, bullet);
         }
     }
 
@@ -80,15 +83,19 @@ public class GameHub : Hub
             if (shooter != null)
             {
                 shooter.Score += 100;
+                shooter.LastUpdated = DateTime.UtcNow;
                 await _redisService.StorePlayerStateAsync(shooter);
-                await _redisService.UpdatePlayerScoreAsync(shooterSessionId, shooter.Score.Value);
-                await Clients.Group(GameRoom).SendAsync("PlayerStateUpdated", shooter);
+                await Clients.Group(shooter.MatchId.ToString()).SendAsync("PlayerStateUpdated", shooter);
             }
             await _redisService.StorePlayerStateAsync(targetPlayer);
-            await Clients.Group(GameRoom).SendAsync("PlayerStateUpdate", targetPlayer);
+            await Clients.Group(targetPlayer.MatchId.ToString()).SendAsync("PlayerStateUpdate", targetPlayer);
         }
-        await Clients.Group(GameRoom).SendAsync("CollisionOccurred", shooterSessionId, targetSessionId);
+        await Clients.Group(targetPlayer.MatchId.ToString()).SendAsync("CollisionOccurred", shooterSessionId, targetSessionId);
     }
 
+    public async Task<List<PlayerState>> GetMatchPlayers(Guid matchId)
+    {
+        return (await _redisService.GetPlayersByMatchId(matchId)).ToList();
+    }
 }
 

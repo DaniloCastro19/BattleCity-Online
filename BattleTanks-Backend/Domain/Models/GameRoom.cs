@@ -23,6 +23,7 @@ public class GameRoom
 
     public int CurrentPlayers { get; set; } = 1;
 
+    [Column(TypeName ="varchar(24)")]
     public RoomStatus Status { get; set; } = RoomStatus.Waiting;
 
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;

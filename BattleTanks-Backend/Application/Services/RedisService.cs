@@ -30,7 +30,7 @@ public class RedisService : IRedisService
         return players;
     }
 
-    public async Task<IEnumerable<PlayerState>> GetPlayerByMatchId(Guid matchId)
+    public async Task<IEnumerable<PlayerState>> GetPlayersByMatchId(Guid matchId)
     {
         var server = _redisMultiplexer.GetServer(_redisMultiplexer.GetEndPoints().First());
 
@@ -57,7 +57,7 @@ public class RedisService : IRedisService
     public async Task<bool> RemovePlayerByMatchId(Guid matchId)
     {
 
-        var players = await GetPlayerByMatchId(matchId);
+        var players = await GetPlayersByMatchId(matchId);
         var success = true;
 
         foreach (var player in players)

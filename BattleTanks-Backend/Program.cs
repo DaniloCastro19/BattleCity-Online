@@ -115,4 +115,5 @@ app.UseAuthorization();
 app.MapControllers();
 app.MapHub<PlayerHub>("/playerhub");
 app.MapHub<GameHub>("/gamehub");
+app.MapHub<RoomHub>("/roomHub");
 app.Run();

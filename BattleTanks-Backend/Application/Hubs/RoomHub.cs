@@ -48,6 +48,8 @@ public class RoomHub : Hub
         await _context.SaveChangesAsync();
 
         await Clients.Group(roomId).SendAsync("GameStarted", match.MatchId);
+
+        await Clients.Group(roomId).SendAsync("RedirectToGame", match.MatchId);
     }
 
     public async Task<GameMatch> GetCurrentMatch(string roomId)
