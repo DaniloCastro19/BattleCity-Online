@@ -91,7 +91,6 @@ export class LobbyComponent implements OnInit, OnDestroy{
         console.log("response on component: ", response);
         this.router.navigate(["/room", response.roomId])
         this.loadRooms();
-        this.newRoomName = '';
       },
       error: (error) => {
         this.handleError(error);

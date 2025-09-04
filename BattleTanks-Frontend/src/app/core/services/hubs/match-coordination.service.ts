@@ -1,0 +1,126 @@
+import { Injectable } from '@angular/core';
+import { RoomHubService } from './room-hub.service';
+import { GameHubService } from './game-hub.service';
+import { AuthService } from '../auth/auth.service';
+import { Router } from '@angular/router';
+import {v4 as uuidv4} from 'uuid';
+import { Player } from '../../models/player.model';
+
+@Injectable({
+  providedIn: 'root'
+})
+export class MatchCoordinationService {
+
+  private currentRoomId: string | null = null;
+  private currentMatchId: string | null = null;
+  private currentSessionId: string | null = null;
+
+  constructor(
+    private router: Router,
+    private roomHubService: RoomHubService,
+    private gameHubService: GameHubService,
+    private authService: AuthService,
+  ) { 
+    this.setupRoomHubListeners();
+    this.setupGameHubListeners();
+  }
+
+  setupRoomHubListeners() {
+   this.roomHubService.gameStarted$.subscribe(matchId => {
+      this.currentMatchId = matchId;
+      this.prepareForGame(matchId);
+    });
+
+    this.roomHubService.redirectToGame$.subscribe(matchId => {
+      this.router.navigate(['/game', matchId]);
+    });
+  }
+
+  setupGameHubListeners() {
+    this.gameHubService.matchEnded$.subscribe(matchId => {
+      if (this.currentMatchId === matchId) {
+        this.cleanupAfterGame();
+      }
+    });
+  }
+
+
+  async joinRoom(roomId: string): Promise<void> {
+    this.currentRoomId = roomId;
+    await this.roomHubService.connect();
+    await this.roomHubService.joinRoom(roomId);
+  }
+
+  async startGame(): Promise<void> {
+    if (this.currentRoomId) {
+      await this.roomHubService.startGame(this.currentRoomId);
+    }
+  }
+  
+  async leaveRoom(): Promise<void> {
+    if (this.currentRoomId) {
+      await this.roomHubService.leaveRoom(this.currentRoomId);
+      this.currentRoomId = null;
+    }
+    this.roomHubService.disconnect();
+  }
+
+  private async prepareForGame(matchId: string): Promise<void>{
+    this.currentSessionId = this.generateSessionId();
+    
+    await this.gameHubService.connect();
+    
+    await this.gameHubService.joinMatch(matchId, this.currentSessionId);
+    
+    const playerState = this.createPlayerState(matchId);
+    
+    await this.gameHubService.registerPlayer(playerState);
+
+  }
+  
+  private createPlayerState(matchId: string): any {
+    return {
+      sessionId: this.currentSessionId,
+      userId: this.authService.getUserId(),
+      matchId: matchId,
+      position: { x: this.getRandomPositionNumber(), y: this.getRandomPositionNumber() },
+      direction: this.getRandomDirection(),
+      hearts: 5,
+      score: 0,
+      ammo: 10,
+      status: 'Alive'
+    };
+  }
+
+  private generateSessionId(): string {
+    return Math.random().toString(36).substring(2) + Date.now().toString(36);
+  }
+
+  private getRandomDirection(): any {
+    const positions = ["up","down","left","right"];
+    const randomIndex = Math.floor(Math.random() * positions.length);
+    return positions[randomIndex];
+  }
+
+  private getRandomPositionNumber(): number {
+    const min = Math.ceil(1);
+    const max = Math.ceil(800);
+    return Math.floor(Math.random() * (max - min +1)) + min // +1 makes the max inclusive 
+  }
+
+  private cleanupAfterGame() {
+    this.currentMatchId = null;
+    this.currentSessionId = null;
+    this.gameHubService.disconnect();
+  }
+
+  
+  getCurrentSessionId(): string | null {
+    return this.currentSessionId;
+  }
+
+  getCurrentMatchId(): string | null {
+    return this.currentMatchId;
+  }
+
+}

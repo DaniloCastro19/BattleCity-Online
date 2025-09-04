@@ -10,10 +10,13 @@ import { Player } from '../../models/player.model';
 export class GameHubService {
   private hub: HubConnection;
   public playerRegistered$ = new Subject<Player>();
-  public playerStateUpdated$ =new Subject<Player>();
+  public playerStateUpdated$ = new Subject<Player>();
   public bulletFired$ =  new Subject<{sessionId: string, bullet: any}>();
   public collisionOccurred$ = new Subject<{shooterId: string, targetId: string}>();
   public currentPlayers$ = new Subject<Player[]>();
+  public joinedMatch$ = new Subject<string>();
+  public matchEnded$ = new Subject<string>();
+  public connectionState$ = new BehaviorSubject<string>('Disconnected');
 
   constructor() {
     this.hub = new HubConnectionBuilder()
@@ -21,6 +24,7 @@ export class GameHubService {
       .build();
 
       this.setupListeners();
+      this.monitorConection();
 
   }
   setupListeners() {
@@ -44,20 +48,63 @@ export class GameHubService {
     this.hub.on('CurrentPlayers', (players: Player[]) => {
       this.currentPlayers$.next(players);
     });
+
+    this.hub.on('JoinedMatch', (matchId: string) => {
+      this.joinedMatch$.next(matchId);
+    });
+
+    this.hub.on('MatchEnded', (matchId: string) => {
+      this.matchEnded$.next(matchId);
+    });
+
+  }
+
+  private monitorConection(): void {
+    this.hub.onreconnecting(() => {
+      this.connectionState$.next('Reconnecting');
+    });
+
+    this.hub.onreconnected(() => {
+      this.connectionState$.next('Connected');
+    });
+
+    this.hub.onclose(() => {
+      this.connectionState$.next('Disconnected');
+    });
   }
 
   async connect(): Promise<void> {
     if (this.hub.state !== 'Connected'){
       try {
         await this.hub.start();
+        this.connectionState$.next('Connected');
         console.log('GameHub connected');
       } catch (error) {
         console.error('SignalR connection error: ', error);
+        this.connectionState$.next('Disconnected');
         throw error;
       }
     }
   }
 
+  
+  async joinMatch(matchId:string, sessionId: string): Promise<void> {
+    try {
+      await this.hub.invoke('JoinMatch', matchId, sessionId);
+    } catch (error) {
+      console.error('Error Joining Match', error);
+      throw error;
+    }
+  }
+
+  async getMatchPlayers(matchId: string): Promise<Player[]> {
+    try {
+      return await this.hub.invoke('GetMatchPlayers', matchId);
+    } catch (error) {
+      console.error('Error getting match players', error);
+      throw error;
+    }
+  }
 
   async registerPlayer(player: Player): Promise<void> {
     try {
@@ -92,6 +139,13 @@ export class GameHubService {
     } catch (error) {
       console.error('Error reporting collision', error);
       throw error;
+    }
+  }
+
+  disconnect(): void {
+    if (this.hub.state === 'Connected'){
+      this.hub.stop();
+      this.connectionState$.next('Disconnected');
     }
   }
 }

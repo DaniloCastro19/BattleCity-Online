@@ -24,7 +24,7 @@ export const routes: Routes = [
     },
 
     {
-        path: 'game',
+        path: 'game/:id',
         component: GameCanvasComponent,
         canActivate: [authGuard]
     },

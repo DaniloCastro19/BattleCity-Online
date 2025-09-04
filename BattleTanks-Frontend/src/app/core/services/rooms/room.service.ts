@@ -16,10 +16,7 @@ export class RoomService {
     
    }
 
-
   getRoomDetails(roomId: string): Observable<Room> {
-    console.log(`On get room details`);
-
     return this.httpClient.get<Room>(`${this.baseUrl}/${roomId}`, {headers: this.authUtilities.getHeaders()});
   }
 
