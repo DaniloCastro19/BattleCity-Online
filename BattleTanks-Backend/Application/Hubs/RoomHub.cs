@@ -33,7 +33,12 @@ public class RoomHub : Hub
 
     public async Task StartGame(string roomId)
     {
-        var room = await _context.GameRooms.FindAsync(Guid.Parse(roomId));
+        var roomUUID = Guid.Parse(roomId);
+        var room = await _context.GameRooms
+        .Include(room => room.Players)
+        .ThenInclude(player => player.User)
+        .FirstOrDefaultAsync(room => room.RoomId == roomUUID);
+
         if (room == null) return;
 
         var match = new GameMatch
@@ -47,6 +52,8 @@ public class RoomHub : Hub
         _context.GameMatches.Add(match);
         await _context.SaveChangesAsync();
 
+        // Delay to give a chance to users to redirect to Game
+        await Task.Delay(1000);
         await Clients.Group(roomId).SendAsync("GameStarted", match.MatchId);
 
         await Clients.Group(roomId).SendAsync("RedirectToGame", match.MatchId);

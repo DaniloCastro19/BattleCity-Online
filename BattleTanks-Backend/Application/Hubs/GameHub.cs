@@ -41,6 +41,28 @@ public class GameHub : Hub
             await Clients.Caller.SendAsync("CurrentPlayers", matchPlayers);
         }
     }
+    public async Task JoinMatch(Guid matchId, string sessionId)
+    {
+        var match = await _context.GameMatches.FindAsync(matchId);
+        if (match == null || match.Status != MatchStatus.Active)
+        {
+            await Clients.Caller.SendAsync("Error", "Match not available");
+        }
+
+        await Groups.AddToGroupAsync(Context.ConnectionId, matchId.ToString());
+
+        var playerState = await _redisService.GetPlayerStateAsync(sessionId);
+        if (playerState != null)
+        {
+            playerState.ConnectionId = Context.ConnectionId;
+            await _redisService.StorePlayerStateAsync(playerState);
+        }
+
+        await Clients.Caller.SendAsync("JoinedMatch", matchId);
+
+        var matchPlayers = await _redisService.GetPlayersByMatchId(matchId);
+        await Clients.Caller.SendAsync("CurrentPlayers", matchPlayers);
+    }
 
     public async Task UpdatePlayerState(PlayerStateUpdate update)
     {
