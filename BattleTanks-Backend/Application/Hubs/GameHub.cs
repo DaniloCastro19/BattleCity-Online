@@ -32,6 +32,10 @@ public class GameHub : Hub
     }
     public async Task RegisterPlayer(PlayerState playerState)
     {
+        if (playerState == null)
+        {
+            throw new ArgumentNullException(nameof(playerState));
+        }
         playerState.ConnectionId = Context.ConnectionId;
         if (await _redisService.StorePlayerStateAsync(playerState))
         {

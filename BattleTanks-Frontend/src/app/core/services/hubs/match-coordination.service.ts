@@ -1,10 +1,12 @@
-import { Injectable } from '@angular/core';
+import { inject, Injectable } from '@angular/core';
 import { RoomHubService } from './room-hub.service';
 import { GameHubService } from './game-hub.service';
 import { AuthService } from '../auth/auth.service';
 import { Router } from '@angular/router';
 import {v4 as uuidv4} from 'uuid';
 import { Player } from '../../models/player.model';
+import { GameStore } from '../../store/game/game.store';
+import { PlayerStore } from '../../store/player/player.state';
 
 @Injectable({
   providedIn: 'root'
@@ -14,6 +16,9 @@ export class MatchCoordinationService {
   private currentRoomId: string | null = null;
   private currentMatchId: string | null = null;
   private currentSessionId: string | null = null;
+
+  private gameStore = inject(GameStore);
+  private playerStore = inject(PlayerStore);
 
   constructor(
     private router: Router,
@@ -68,11 +73,15 @@ export class MatchCoordinationService {
   private async prepareForGame(matchId: string): Promise<void>{
     this.currentSessionId = this.generateSessionId();
     
+    const playerState = this.createPlayerState(matchId);
+
+    this.gameStore.setCurrentPlayerId(playerState.userId)
+
+    this.playerStore.updatePlayer(playerState);
+
     await this.gameHubService.connect();
     
     await this.gameHubService.joinMatch(matchId, this.currentSessionId);
-    
-    const playerState = this.createPlayerState(matchId);
     
     await this.gameHubService.registerPlayer(playerState);
 
@@ -82,6 +91,7 @@ export class MatchCoordinationService {
     return {
       sessionId: this.currentSessionId,
       userId: this.authService.getUserId(),
+      username: this.authService.getUsername(),
       matchId: matchId,
       position: { x: this.getRandomPositionNumber(), y: this.getRandomPositionNumber() },
       direction: this.getRandomDirection(),
@@ -90,6 +100,7 @@ export class MatchCoordinationService {
       ammo: 10,
       status: 'Alive'
     };
+  
   }
 
   private generateSessionId(): string {

@@ -45,7 +45,6 @@ export class WaitingRoomComponent implements OnInit, OnDestroy{
   }
 
   ngOnInit(): void {
-    this.connectToRoomHub();
     this.joinRoom();
     this.setupListeners();
     this.loadRoomDetails(this.roomId);
@@ -70,26 +69,24 @@ export class WaitingRoomComponent implements OnInit, OnDestroy{
         console.log('Player joined:', connectionId);
       })
     );
+
+    this.subscriptions.add(
+      this.roomHubService.playerLeft$.subscribe(connectionId => {
+          console.log("Player left", connectionId);
+        })
+      );
+    
+    this.subscriptions.add(
+        this.roomHubService.gameStarted$.subscribe(matchId => {
+          this.router.navigate(['/game', matchId]);
+        })
+      );
   }
 
   startGame(): void {
     this.coordinationService.startGame();
   }
 
-  async connectToRoomHub() {
-    try{
-        await this.roomHubService.connect();
-        await this.roomHubService.joinRoom(this.roomId);
-
-        this.subscriptions.add(
-          this.roomHubService.gameStarted$.subscribe(matchId => {
-            this.router.navigate(['/game', matchId]);
-          })
-        );
-    }catch (error){
-      console.error(error);
-    }
-  }
 
   loadRoomDetails(roomId: string): void {
     this.roomService.getRoomDetails(roomId).subscribe({

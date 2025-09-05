@@ -1,14 +1,18 @@
-import { Injectable } from '@angular/core';
+import {inject, Injectable } from '@angular/core';
 import { HubConnection, HubConnectionBuilder } from '@microsoft/signalr';
-import { BehaviorSubject, Subject } from 'rxjs';
+import { BehaviorSubject, Subject, Subscription } from 'rxjs';
 import { environment } from '../../../../environments/environment.development';
 import { Player } from '../../models/player.model';
+import { GameStore } from '../../store/game/game.store';
 
 @Injectable({
   providedIn: 'root'
 })
 export class GameHubService {
   private hub: HubConnection;
+  private gameStore = inject(GameStore);
+  private subscriptions: Subscription[] = [];
+  
   public playerRegistered$ = new Subject<Player>();
   public playerStateUpdated$ = new Subject<Player>();
   public bulletFired$ =  new Subject<{sessionId: string, bullet: any}>();
@@ -23,11 +27,12 @@ export class GameHubService {
       .withUrl(`${environment.API_URL}/gamehub`)
       .build();
 
-      this.setupListeners();
+      this.setupHubListeners();
+      this.setUpStoreListeners();
       this.monitorConection();
-
   }
-  setupListeners() {
+
+  setupHubListeners() {
     
     this.hub.on('PlayerRegistered', (player: Player) => {
       this.playerRegistered$.next(player);
@@ -58,6 +63,35 @@ export class GameHubService {
     });
 
   }
+
+  setUpStoreListeners() {
+
+    this.subscriptions.push(
+      this.playerRegistered$.subscribe(player => {
+        this.gameStore.addPlayer(player);
+      }),
+
+      this.playerStateUpdated$.subscribe(player => {
+        this.gameStore.updatePlayer(player);
+      }),
+      
+      this.bulletFired$.subscribe(data => {
+        this.gameStore.addBullet(data);
+      }),
+      
+      this.collisionOccurred$.subscribe(({shooterId, targetId})=> {
+        this.gameStore.addCollision({shooterId, targetId});
+        this.gameStore.processCollision(shooterId, targetId);
+      }),
+
+      this.currentPlayers$.subscribe(players => {
+        this.gameStore.setPlayers(players);
+      }),
+      
+    );
+
+  }
+
 
   private monitorConection(): void {
     this.hub.onreconnecting(() => {

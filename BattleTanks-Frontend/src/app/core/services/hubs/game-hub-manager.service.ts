@@ -3,6 +3,7 @@ import { GameHubService } from './game-hub.service';
 import { GameStore } from '../../store/game/game.store';
 import { Subscription } from 'rxjs';
 import { Player } from '../../models/player.model';
+import { MatchCoordinationService } from './match-coordination.service';
 
 @Injectable({
   providedIn: 'root'
@@ -10,9 +11,10 @@ import { Player } from '../../models/player.model';
 export class GameHubManagerService implements OnDestroy{
     private gameHubService = inject(GameHubService);
     private gameStore = inject(GameStore);
+    private matchCoordination = inject(MatchCoordinationService);
     private subscriptions: Subscription[] = [];
 
-    initialize() {
+    async initialize(): Promise <void> {
       this.setupListeners();
       return this.gameHubService.connect();
     }

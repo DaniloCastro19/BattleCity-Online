@@ -38,6 +38,12 @@ export const PlayerStore = signalStore(
         player: { ...state.player, position }
       }));
     },
+
+    updateUsername(username: string) {
+      patchState(store, state => ({
+        player: { ...state.player, username }
+      }));
+    },
     
     updateDirection(direction: PlayerDirection) {
       patchState(store, state => ({
