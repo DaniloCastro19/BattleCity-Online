@@ -74,8 +74,13 @@ export class GameCanvasComponent implements AfterViewInit, OnDestroy {
   setupGameListeners() {
     this.subscription.add(
       this.gameHubService.playerStateUpdated$.subscribe(player => {
-        if (player.sessionId !== this.sessionId) {
-        }
+        console.log("Players updated");
+      })
+    );
+
+     this.subscription.add(
+      this.gameHubService.obstaclesReceived$.subscribe(obstacles => {
+        console.log("Obstacles received");
       })
     );
 
@@ -183,7 +188,7 @@ export class GameCanvasComponent implements AfterViewInit, OnDestroy {
         height: 10 
       };
       
-      if (this.checkBulletCollision(bulletBox, i, bullet.se)) {
+      if (this.checkBulletCollision(bulletBox, i, bullet.sessionId )) {
         this.gameStateService.removeBullet(i);
       }
     }

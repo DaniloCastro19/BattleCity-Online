@@ -81,11 +81,21 @@ export class RenderingService {
   }
 
   drawPlayerInfo(ctx: CanvasRenderingContext2D, player: Player) {
+    const username = player.username || 'Player';
+
       ctx.fillStyle = '#FFF';
       ctx.font = '10px Arial';
-      ctx.fillText(player.username, player.position.x - 15, player.position.y - 20)
+
+      const textX = player.position.x - (username.length * 3 );
+      const textY = player.position.y - 30;
+
+      ctx.fillText(player.username, textX , textY)
   
       const heatlhWidth = 30 * (player.hearts / 5);
+      ctx.fillStyle = '#FF0000';
+
       ctx.fillRect(player.position.x - 15, player.position.y - 25, heatlhWidth, 3);
+      ctx.strokeStyle = '#000';
+      ctx.strokeRect(player.position.x - 15, player.position.y - 25, 30, 3);
     }
 }

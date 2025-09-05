@@ -20,6 +20,8 @@ export class GameHubService {
   public currentPlayers$ = new Subject<Player[]>();
   public joinedMatch$ = new Subject<string>();
   public matchEnded$ = new Subject<string>();
+  public obstaclesReceived$ = new Subject<any[]>();
+  public playerDisconnected$ = new Subject<string>();
   public connectionState$ = new BehaviorSubject<string>('Disconnected');
 
   constructor() {
@@ -54,12 +56,20 @@ export class GameHubService {
       this.currentPlayers$.next(players);
     });
 
+  this.hub.on('ReceiveObstacles', (obstacles: any[]) => {
+    this.obstaclesReceived$.next(obstacles);
+    });
+
     this.hub.on('JoinedMatch', (matchId: string) => {
       this.joinedMatch$.next(matchId);
     });
 
     this.hub.on('MatchEnded', (matchId: string) => {
       this.matchEnded$.next(matchId);
+    });
+
+    this.hub.on('PlayerDisconnected', (sessionId: string) => {
+      this.playerDisconnected$.next(sessionId);
     });
 
   }

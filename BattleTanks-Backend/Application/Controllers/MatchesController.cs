@@ -64,15 +64,11 @@ public class MatchesController : ControllerBase
         }
 
         _context.GameMatches.Add(match);
-
-
         room.Status = RoomStatus.Started;
         room.GameStartedAt = DateTime.UtcNow;
-
         await _context.SaveChangesAsync();
 
         await _roomHubContext.Clients.Group(roomId.ToString()).SendAsync("MatchStarted", match.MatchId);
-
         return Ok(new { MatchId = match.MatchId });
     }
 

@@ -4,14 +4,17 @@ using Microsoft.AspNetCore.SignalR;
 
 public class GameHub : Hub
 {
-    private const string GameRoom = "BattleCityRoomMark1";
     private readonly IRedisService _redisService;
     private readonly AppDbContext _context;
+    private readonly IObstacleService _obstacleService;
 
-    public GameHub(IRedisService redisService, AppDbContext context)
+    private static readonly ConcurrentDictionary<Guid, List<Obstacle>> _matchObstacles = new();
+
+    public GameHub(IRedisService redisService, AppDbContext context, IObstacleService obstacleService)
     {
         _redisService = redisService;
         _context = context;
+        _obstacleService = obstacleService;
     }
 
     public override async Task OnConnectedAsync()
@@ -51,9 +54,17 @@ public class GameHub : Hub
         if (match == null || match.Status != MatchStatus.Active)
         {
             await Clients.Caller.SendAsync("Error", "Match not available");
+            return;
         }
 
         await Groups.AddToGroupAsync(Context.ConnectionId, matchId.ToString());
+
+        if (!_matchObstacles.TryGetValue(matchId, out var obstacles))
+        {
+            obstacles = _obstacleService.GenerateObstacles(matchId);
+            _matchObstacles[matchId] = obstacles;
+        }
+        await Clients.Caller.SendAsync("ReceivedObstacles", obstacles);
 
         var playerState = await _redisService.GetPlayerStateAsync(sessionId);
         if (playerState != null)
@@ -68,6 +79,18 @@ public class GameHub : Hub
         await Clients.Caller.SendAsync("CurrentPlayers", matchPlayers);
     }
 
+    public async Task<List<Obstacle>> GetMatchObstacles(Guid matchId)
+    {
+        if (_matchObstacles.TryGetValue(matchId, out var obstacles))
+        {
+            return obstacles;
+        }
+        
+        // If there are no obstacles, generate them
+        obstacles = _obstacleService.GenerateObstacles(matchId);
+        _matchObstacles[matchId] = obstacles;
+        return obstacles;
+    }
     public async Task UpdatePlayerState(PlayerStateUpdate update)
     {
         var existingPlayer = await _redisService.GetPlayerStateAsync(update.SessionId);
