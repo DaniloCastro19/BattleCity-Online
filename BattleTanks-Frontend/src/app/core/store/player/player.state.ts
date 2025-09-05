@@ -78,10 +78,10 @@ export const PlayerStore = signalStore(
         }
       }));
     },
-    tankDamage(damage: number){
+    tankDamage(){
 
       const currenHearths = store.player().hearts
-      const newHearths = Math.max(0, currenHearths - damage);
+      const newHearths = Math.max(0, currenHearths - 1);
 
       let newStatus:PlayerStatus;
       if(newHearths >=4){

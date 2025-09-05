@@ -75,7 +75,7 @@ export class MatchCoordinationService {
     
     const playerState = this.createPlayerState(matchId);
 
-    this.gameStore.setCurrentPlayerId(playerState.userId)
+    this.gameStore.setCurrentPlayerId(this.currentSessionId)
 
     this.playerStore.updatePlayer(playerState);
 

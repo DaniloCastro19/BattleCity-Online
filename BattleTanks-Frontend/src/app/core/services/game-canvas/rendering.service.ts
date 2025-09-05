@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { PlayerDirection } from '../../models/player.model';
+import { Player, PlayerDirection } from '../../models/player.model';
 
 @Injectable({
   providedIn: 'root'
@@ -37,7 +37,7 @@ export class RenderingService {
     });
   }
 
-  drawTank(ctx: CanvasRenderingContext2D, x: number, y: number, dir: PlayerDirection): void {
+  drawTank(ctx: CanvasRenderingContext2D, x: number, y: number, dir: PlayerDirection, color: string = '#1E88E5'): void {
     ctx.save();
     ctx.translate(x, y);
     
@@ -48,7 +48,7 @@ export class RenderingService {
       case 'left': ctx.rotate(Math.PI * 1.5); break;
     }
     
-    ctx.fillStyle = '#1E88E5';
+    ctx.fillStyle = color;
     ctx.fillRect(-15, -15, 30, 30);
     
     ctx.fillStyle = '#0D47A1';
@@ -56,4 +56,36 @@ export class RenderingService {
     
     ctx.restore();
   }
+
+  drawAllPlayers(
+    ctx: CanvasRenderingContext2D,
+    players: Player[],
+    currentSessionId: string,
+  ): void{
+    players.forEach(player => {
+      const isCurrentPlayer = player.sessionId === currentSessionId;
+      this.drawTank(
+        ctx,
+        player.position.x,
+        player.position.y,
+        player.direction,
+        isCurrentPlayer ? '#1E88E5' : '#E53935' 
+      );
+
+      if (!isCurrentPlayer) {
+        this.drawPlayerInfo(ctx, player);
+      }
+
+    });
+
+  }
+
+  drawPlayerInfo(ctx: CanvasRenderingContext2D, player: Player) {
+      ctx.fillStyle = '#FFF';
+      ctx.font = '10px Arial';
+      ctx.fillText(player.username, player.position.x - 15, player.position.y - 20)
+  
+      const heatlhWidth = 30 * (player.hearts / 5);
+      ctx.fillRect(player.position.x - 15, player.position.y - 25, heatlhWidth, 3);
+    }
 }
