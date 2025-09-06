@@ -85,7 +85,13 @@ export class GameHubService {
     this.subscriptions.push(
       this.playerRegistered$.subscribe(player => {
         console.log("Player registered: ", player);
-        this.gameStore.addPlayer(player);
+        const existingPlayer = this.gameStore.players().find(p => p.sessionId === player.sessionId);
+        if (!existingPlayer) {
+          this.gameStore.addPlayer(player);
+        } else {
+          console.log('Player already exists in store, updating instead');
+          this.gameStore.updatePlayer(player);
+        }
       }),
 
       this.playerStateUpdated$.subscribe(player => {

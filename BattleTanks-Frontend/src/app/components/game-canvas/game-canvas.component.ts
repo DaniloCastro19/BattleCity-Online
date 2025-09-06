@@ -13,6 +13,8 @@ import { GameStore } from '../../core/store/game/game.store';
 import { GameHubManagerService } from '../../core/services/hubs/game-hub-manager.service';
 import { PlayerSyncService } from '../../core/services/player/player-sync.service';
 import { MatchCoordinationService } from '../../core/services/hubs/match-coordination.service';
+import { AuthService } from '../../core/services/auth/auth.service';
+import { toObservable } from '@angular/core/rxjs-interop';
 
 @Component({
   selector: 'app-game',
@@ -33,7 +35,6 @@ export class GameCanvasComponent implements AfterViewInit, OnDestroy {
   private gameHubService = inject(GameHubService);
   private matchCoordinationService = inject(MatchCoordinationService);
   private playerSyncService = inject(PlayerSyncService);
-
   private collisionService = inject(CollisionService);
   private renderingService = inject(RenderingService);
   private gameStateService = inject(GameStateService);
@@ -55,7 +56,12 @@ export class GameCanvasComponent implements AfterViewInit, OnDestroy {
 
   private sessionId = this.matchCoordinationService.getCurrentSessionId();
   private subscription: Subscription = new Subscription();
+  private position$ = toObservable(this.playerStore.position);
+  private direction$ = toObservable(this.playerStore.direction);
 
+  constructor(private authService: AuthService){
+
+  }
 
   ngAfterViewInit(): void {
     this.ctx = this.canvasRef.nativeElement.getContext('2d')!;
@@ -68,7 +74,6 @@ export class GameCanvasComponent implements AfterViewInit, OnDestroy {
     cancelAnimationFrame(this.animationId);
     this.inputHandlerService.destroy();
     this.subscription.unsubscribe();
-
   }
 
   setupGameListeners() {
@@ -96,7 +101,8 @@ export class GameCanvasComponent implements AfterViewInit, OnDestroy {
     this.subscription.add(
       this.gameHubService.collisionOccurred$.subscribe(({ shooterId, targetId }) => {
         if (targetId === this.sessionId) {
-          this.playerStore.tankDamage();
+          this.playerStore.takeDamage();
+          this.syncLocalPlayerToGameStore()
           this.playerSyncService.syncPlayerState();
         }
       }))
@@ -105,6 +111,17 @@ export class GameCanvasComponent implements AfterViewInit, OnDestroy {
       this.subscription.add(
         this.gameHubService.playerDisconnected$.subscribe(sessionId => {
           console.log("Player disconnected");
+        })
+      )
+
+      this.subscription.add(
+        this.position$.subscribe(() => {
+          this.syncLocalPlayerToGameStore()
+        })
+      )
+      this.subscription.add(
+        this.direction$.subscribe(() => {
+          this.syncLocalPlayerToGameStore()
         })
       )
   }
@@ -139,6 +156,7 @@ export class GameCanvasComponent implements AfterViewInit, OnDestroy {
         this.direction(),
         this.sessionId
       );
+      this.syncLocalPlayerToGameStore()
       await this.playerSyncService.syncPlayerState();
       this.gameHubService.playerShoot(this.sessionId,bullet);
     }
@@ -158,7 +176,7 @@ export class GameCanvasComponent implements AfterViewInit, OnDestroy {
   }
 
   checkPlayerToPlayerCollision(playerBox: { x: number; y: number; width: number; height: number; }) {
-    const allPlayers = this.gameStateService.getAllPlayers();
+    const allPlayers = this.gameStore.players();
     
     return allPlayers.some(otherPlayer => {
       if (otherPlayer.sessionId === this.sessionId) return false;
@@ -216,7 +234,8 @@ export class GameCanvasComponent implements AfterViewInit, OnDestroy {
             this.gameHubService.reportObstacleDestroyed(matchId, i, this.sessionId!);
 
             this.playerStore.incrementScore(50);
-            this.playerSyncService.syncPlayerState
+            this.syncLocalPlayerToGameStore()
+            this.playerSyncService.syncPlayerState(); 
           }
         }
         
@@ -233,6 +252,7 @@ export class GameCanvasComponent implements AfterViewInit, OnDestroy {
       if (this.collisionService.isColliding(bulletBox, enemyBox)) {
         this.gameStateService.removeEnemy(i);
         this.playerStore.incrementScore(100);
+        this.syncLocalPlayerToGameStore()
         this.playerSyncService.syncPlayerState();
         return true;
       }
@@ -260,17 +280,41 @@ export class GameCanvasComponent implements AfterViewInit, OnDestroy {
     return false;
   }
 
+   private syncLocalPlayerToGameStore(): void {
+    if (!this.sessionId) return;
+
+    const localPlayerState = {
+      sessionId: this.sessionId,
+      userId: this.authService.getUserId(),
+      username: this.currentPlayer()?.username,
+      matchId: this.matchCoordinationService.getCurrentMatchId(),
+      position: this.position(),
+      direction: this.direction(),
+      hearts: this.hearts(),
+      score: this.score(),
+      ammo: this.ammo(),
+      status: this.status()
+    };
+
+    console.log('Syncing local player to GameStore:', localPlayerState);
+    this.gameStore.updatePlayer(localPlayerState as Player);
+  }
+
   private render(): void {
     const canvas = this.canvasRef.nativeElement;
     
     this.renderingService.clearCanvas(this.ctx, canvas);
     this.renderingService.drawBackground(this.ctx, canvas);
     this.renderingService.drawObstacles(this.ctx, this.gameStateService.obstacles);
-    // this.renderingService.drawEnemies(this.ctx, this.gameStateService.enemies);
     this.renderingService.drawBullets(this.ctx, this.gameStateService.bullets);
     
-    const allPlayers = this.gameStateService.getAllPlayers();
+    const allPlayers = this.gameStore.players();
+    console.log("Rendering players: ", allPlayers.length, 'Current sessionId:', this.sessionId);
     
+   if (allPlayers.length === 0) {
+      console.warn('No players to render!');
+    }
+
     this.renderingService.drawAllPlayers(this.ctx, allPlayers, this.sessionId!);
   }
 

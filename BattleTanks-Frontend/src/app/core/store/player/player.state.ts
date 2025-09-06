@@ -1,6 +1,8 @@
 import { signalStore, withState, withComputed, withMethods, patchState } from '@ngrx/signals';
 import { Player, PlayerDirection, PlayerPosition, PlayerStatus } from '../../models/player.model';
 import { computed } from '@angular/core';
+import { toObservable } from '@angular/core/rxjs-interop';
+
 interface PlayerState {
   player: Player;
 }
@@ -29,7 +31,15 @@ export const PlayerStore = signalStore(
     hearts: computed(() => player().hearts),
     score: computed(() => player().score),
     ammo: computed(() => player().ammo),
-    currentPlayer: computed(() => player())
+    currentPlayer: computed(() => player()),
+
+    position$: computed(() => toObservable(computed(() => player().position))),
+    direction$: computed(() => toObservable(computed(() => player().direction))),
+    hearts$: computed(() => toObservable(computed(() => player().hearts))),
+    score$: computed(() => toObservable(computed(() => player().score))),
+    ammo$: computed(() => toObservable(computed(() => player().ammo))),
+    status$: computed(() => toObservable(computed(() => player().status))),
+    player$: computed(() => toObservable(computed(() => player())))
   })),
   
   withMethods((store) => ({
@@ -85,7 +95,8 @@ export const PlayerStore = signalStore(
         }
       }));
     },
-    tankDamage(){
+    
+    takeDamage(){
 
       const currenHearths = store.player().hearts
       const newHearths = Math.max(0, currenHearths - 1);
