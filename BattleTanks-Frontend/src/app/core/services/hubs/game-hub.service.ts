@@ -4,13 +4,17 @@ import { BehaviorSubject, Subject, Subscription } from 'rxjs';
 import { environment } from '../../../../environments/environment.development';
 import { Player } from '../../models/player.model';
 import { GameStore } from '../../store/game/game.store';
+import { PlayerStore } from '../../store/player/player.state';
 
 @Injectable({
   providedIn: 'root'
 })
 export class GameHubService {
   private hub: HubConnection;
+  
   private gameStore = inject(GameStore);
+  private playerStore = inject(PlayerStore);
+
   private subscriptions: Subscription[] = [];
   
   public playerRegistered$ = new Subject<Player>();
@@ -21,6 +25,7 @@ export class GameHubService {
   public joinedMatch$ = new Subject<string>();
   public matchEnded$ = new Subject<string>();
   public obstaclesReceived$ = new Subject<any[]>();
+  public obstacleDestroyed$ = new Subject<number>();
   public playerDisconnected$ = new Subject<string>();
   public connectionState$ = new BehaviorSubject<string>('Disconnected');
 
@@ -36,10 +41,7 @@ export class GameHubService {
 
   setupHubListeners() {
     
-    this.hub.on('PlayerRegistered', (player: Player) => {
-      this.playerRegistered$.next(player);
-    });
-    
+
     this.hub.on('PlayerStateUpdated', (player: Player) => {
       this.playerStateUpdated$.next(player);
     });
@@ -56,8 +58,12 @@ export class GameHubService {
       this.currentPlayers$.next(players);
     });
 
-  this.hub.on('ReceiveObstacles', (obstacles: any[]) => {
-    this.obstaclesReceived$.next(obstacles);
+    this.hub.on('ReceiveObstacles', (obstacles: any[]) => {
+      this.obstaclesReceived$.next(obstacles);
+    });
+
+   this.hub.on('ObstacleDestroyed', (obstacleIndex: number) => {
+      this.obstacleDestroyed$.next(obstacleIndex);
     });
 
     this.hub.on('JoinedMatch', (matchId: string) => {
@@ -78,28 +84,39 @@ export class GameHubService {
 
     this.subscriptions.push(
       this.playerRegistered$.subscribe(player => {
+        console.log("Player registered: ", player);
         this.gameStore.addPlayer(player);
       }),
 
       this.playerStateUpdated$.subscribe(player => {
+        console.log("Player updated: ", player);
         this.gameStore.updatePlayer(player);
+
+        // If its the current player, update PlayerStore
+        if (player.sessionId === this.gameStore.currentPlayerId()){
+          this.playerStore.updatePlayer(player);
+        }
       }),
       
       this.bulletFired$.subscribe(data => {
-        this.gameStore.addBullet(data);
+        console.log("Bullet fired ", data);
       }),
       
       this.collisionOccurred$.subscribe(({shooterId, targetId})=> {
-        this.gameStore.addCollision({shooterId, targetId});
+        console.log("Collision occurred", shooterId, targetId);
         this.gameStore.processCollision(shooterId, targetId);
       }),
 
       this.currentPlayers$.subscribe(players => {
+        console.log("Current players received", players);
         this.gameStore.setPlayers(players);
       }),
-      
-    );
 
+      this.playerDisconnected$.subscribe(sessionId =>{
+        console.log("Player disconnected", sessionId);
+        this.gameStore.removePlayer(sessionId);
+      })
+    );
   }
 
 
@@ -183,6 +200,14 @@ export class GameHubService {
     } catch (error) {
       console.error('Error reporting collision', error);
       throw error;
+    }
+  }
+
+  async reportObstacleDestroyed(matchId: string, obstacleIndex: number, sessionId: string): Promise<void> {
+    try {
+      await this.hub.invoke('ReportObstacleDestroyed', matchId, obstacleIndex, sessionId);
+    } catch (error) {
+      console.error('Error reporting obstacle destruction:', error);
     }
   }
 

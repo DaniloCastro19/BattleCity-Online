@@ -10,61 +10,39 @@ export class GameStateService {
   obstacles: { x: number; y: number, width: number, height: number}[] = [];
   enemies: { x: number; y: number }[] = [];
   bullets: { x: number; y: number; dir: PlayerDirection, sessionId?: string}[] = [];
-  private remotePlayers: Map<string, Player> = new Map();
+  
   gameStore = inject(GameStore);
 
   constructor(private gameHubService: GameHubService) {
-    // this.generateInitialState();
-    this.setupPlayerUpdates();
     this.setupObstaclesUpdates();
   }
-  
+
   private setupObstaclesUpdates(): void {
     this.gameHubService.obstaclesReceived$.subscribe(obstacles => {
       this.obstacles = obstacles;
     });
-  }
 
-  private setupPlayerUpdates(): void {
-    this.gameHubService.playerStateUpdated$.subscribe(player => {
-      if (player.sessionId !== this.gameStore.currentPlayerId()) {
-        this.remotePlayers.set(player.sessionId, player);
+    this.gameHubService.obstacleDestroyed$.subscribe(obstacleIndex => {
+      if (obstacleIndex >= 0 && obstacleIndex < this.obstacles.length) {
+        this.obstacles.splice(obstacleIndex, 1);
       }
     });
-    
-    this.gameHubService.playerDisconnected$.subscribe(sessionId => {
-      this.remotePlayers.delete(sessionId);
-    });
-
-  }
-
-  getRemotePlayers(): Player[] {
-    return Array.from(this.remotePlayers.values());
   }
 
   getAllPlayers(): Player[] {
-
-    const localPlayer = this.gameStore.players().find(p => 
-      p.sessionId === this.gameStore.currentPlayerId());
-
-      const remotePlayers = this.getRemotePlayers();
-    
-    return localPlayer ? 
-      [localPlayer, ...remotePlayers] : 
-      remotePlayers;
+    return this.gameStore.players();
+  }
+  
+  getCurrentPlayer(): Player | undefined {
+    return this.gameStore.currentPlayer();
   }
 
-  // private generateInitialState(): void {
+  getRemotePlayers(): Player[] {
+    return this.gameStore.players().filter(player => 
+      player.sessionId !== this.gameStore.currentPlayerId()
+    );
+  }
 
-    
-  //   // Generate enemies
-  //   for (let i = 0; i < 4; i++) {
-  //     this.enemies.push({
-  //       x: Math.floor(Math.random() * 740),
-  //       y: Math.floor(Math.random() * 540)
-  //     });
-  //   }
-  // }
 
   addBullet(x: number, y: number, dir: PlayerDirection, sessionId?: string): any {
     const bullet:any = { x, y, dir, sessionId }

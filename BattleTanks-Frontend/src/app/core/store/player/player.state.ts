@@ -51,6 +51,13 @@ export const PlayerStore = signalStore(
       }));
     },
 
+    setSessionId(sessionId: string) {
+      patchState(store, state => ({
+        player: { ...state.player, sessionId }
+      }));
+    },
+
+
     updatePlayer(updates: Partial<Player>) {
       patchState(store, state => ({
         player: { ...state.player, ...updates }

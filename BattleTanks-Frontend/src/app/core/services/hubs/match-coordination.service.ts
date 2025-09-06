@@ -71,19 +71,24 @@ export class MatchCoordinationService {
   }
 
   private async prepareForGame(matchId: string): Promise<void>{
+
+    // Create sessionId
     this.currentSessionId = this.generateSessionId();
     
-    const playerState = this.createPlayerState(matchId);
+    // Stores sync
+    this.gameStore.setCurrentPlayerId(this.currentSessionId);
+    this.playerStore.setSessionId(this.currentSessionId);
 
-    this.gameStore.setCurrentPlayerId(this.currentSessionId)
-
-    this.playerStore.updatePlayer(playerState);
-
+    // Game events
     await this.gameHubService.connect();
-    
     await this.gameHubService.joinMatch(matchId, this.currentSessionId);
     
+    const playerState = this.createPlayerState(matchId);
     await this.gameHubService.registerPlayer(playerState);
+
+    // Update local stores
+    this.gameStore.addPlayer(playerState);
+    this.playerStore.updatePlayer(playerState);
 
   }
   

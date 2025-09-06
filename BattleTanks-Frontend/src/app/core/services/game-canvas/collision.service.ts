@@ -33,4 +33,23 @@ export class CollisionService {
 
     return obstacleCollision || enemyCollision;
   }
+
+  checkCollisionWithObstacles(
+    object: {x: number; y: number; width: number; height: number},
+    obstacles: {x: number; y: number; width: number; height: number}[]
+  ): boolean {
+    return obstacles.some(obs => {
+      return this.isColliding(object, obs);
+    });
+  }
+
+  checkCollisionWithEnemies(
+    object: {x: number; y: number; width: number; height: number},
+    enemies: {x: number; y: number; width: number; height: number}[]
+  ): boolean {
+    return enemies.some(enemy => {
+      const enemyBox = {x: enemy.x, y: enemy.y, width: enemy.width || 40, height: enemy.height || 40};
+      return this.isColliding(object, enemyBox);
+    });
+  }
 }

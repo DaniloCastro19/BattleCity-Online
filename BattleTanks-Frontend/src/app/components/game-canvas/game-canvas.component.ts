@@ -74,20 +74,20 @@ export class GameCanvasComponent implements AfterViewInit, OnDestroy {
   setupGameListeners() {
     this.subscription.add(
       this.gameHubService.playerStateUpdated$.subscribe(player => {
-        console.log("Players updated");
+        console.log("Players updated: ", player);
       })
     );
 
      this.subscription.add(
       this.gameHubService.obstaclesReceived$.subscribe(obstacles => {
-        console.log("Obstacles received");
+        console.log("Obstacles received: ", obstacles);
       })
     );
 
     this.subscription.add(
       this.gameHubService.bulletFired$.subscribe(({ sessionId, bullet }) => {
         if (sessionId !== this.sessionId) {
-          // Agregar bala de otro jugador
+        // Add bullet from another player
           this.gameStateService.addBullet(bullet.x, bullet.y, bullet.dir, sessionId);
         }
       })
@@ -99,8 +99,14 @@ export class GameCanvasComponent implements AfterViewInit, OnDestroy {
           this.playerStore.tankDamage();
           this.playerSyncService.syncPlayerState();
         }
-      })
-    );
+      }))
+      
+
+      this.subscription.add(
+        this.gameHubService.playerDisconnected$.subscribe(sessionId => {
+          console.log("Player disconnected");
+        })
+      )
   }
 
 
@@ -140,15 +146,15 @@ export class GameCanvasComponent implements AfterViewInit, OnDestroy {
 
   private checkPlayerCollision(x: number, y: number): boolean {
     const playerBox = { x, y, width: 30, height: 30 };
-    const obstacleEnemyCollision = this.collisionService.checkCollision(
+
+    const obstacleCollision  = this.collisionService.checkCollisionWithObstacles(
       playerBox,
       this.gameStateService.obstacles,
-      this.gameStateService.enemies
     );
     
     const playerCollision = this.checkPlayerToPlayerCollision(playerBox);
     
-    return obstacleEnemyCollision || playerCollision;
+    return obstacleCollision || playerCollision;
   }
 
   checkPlayerToPlayerCollision(playerBox: { x: number; y: number; width: number; height: number; }) {
@@ -201,12 +207,20 @@ export class GameCanvasComponent implements AfterViewInit, OnDestroy {
     // Check collision with obstacles
     for (let i = this.gameStateService.obstacles.length - 1; i >= 0; i--) {
       const obstacle = this.gameStateService.obstacles[i];
-      const obstacleBox = {x: obstacle.x, y: obstacle.y, width: 40, height: 40};
+      const obstacleBox = {x: obstacle.x, y: obstacle.y, width: obstacle.width, height: obstacle.height};
       
       if (this.collisionService.isColliding(bulletBox, obstacleBox)) {
+        if (shooterSessionId === this.sessionId) {
+          const matchId = this.matchCoordinationService.getCurrentMatchId();
+          if (matchId) {
+            this.gameHubService.reportObstacleDestroyed(matchId, i, this.sessionId!);
+
+            this.playerStore.incrementScore(50);
+            this.playerSyncService.syncPlayerState
+          }
+        }
+        
         this.gameStateService.removeObstacle(i);
-        this.playerStore.incrementScore(50);
-        this.playerSyncService.syncPlayerState();
         return true;
       }
     }

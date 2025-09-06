@@ -33,6 +33,7 @@ public class GameHub : Hub
         }
         await base.OnDisconnectedAsync(ex);
     }
+
     public async Task RegisterPlayer(PlayerState playerState)
     {
         if (playerState == null)
@@ -48,6 +49,7 @@ public class GameHub : Hub
             await Clients.Caller.SendAsync("CurrentPlayers", matchPlayers);
         }
     }
+
     public async Task JoinMatch(Guid matchId, string sessionId)
     {
         var match = await _context.GameMatches.FindAsync(matchId);
@@ -64,7 +66,8 @@ public class GameHub : Hub
             obstacles = _obstacleService.GenerateObstacles(matchId);
             _matchObstacles[matchId] = obstacles;
         }
-        await Clients.Caller.SendAsync("ReceivedObstacles", obstacles);
+
+        await Clients.Caller.SendAsync("ReceiveObstacles", obstacles);
 
         var playerState = await _redisService.GetPlayerStateAsync(sessionId);
         if (playerState != null)
@@ -91,6 +94,25 @@ public class GameHub : Hub
         _matchObstacles[matchId] = obstacles;
         return obstacles;
     }
+
+    public async Task ReportObstacleDestroyed(Guid matchId, int obstacleIndex, string sessionId)
+        {
+            if (_matchObstacles.TryGetValue(matchId, out var obstacles) && obstacleIndex < obstacles.Count)
+            {
+                obstacles.RemoveAt(obstacleIndex);
+                
+                await Clients.Group(matchId.ToString()).SendAsync("ObstacleDestroyed", obstacleIndex);
+                
+                var player = await _redisService.GetPlayerStateAsync(sessionId);
+                if (player != null)
+                {
+                    player.Score += 50;
+                    await _redisService.StorePlayerStateAsync(player);
+                    await Clients.Group(matchId.ToString()).SendAsync("PlayerStateUpdated", player);
+                }
+            }
+        }
+
     public async Task UpdatePlayerState(PlayerStateUpdate update)
     {
         var existingPlayer = await _redisService.GetPlayerStateAsync(update.SessionId);
@@ -137,7 +159,7 @@ public class GameHub : Hub
                 await Clients.Group(shooter.MatchId.ToString()).SendAsync("PlayerStateUpdated", shooter);
             }
             await _redisService.StorePlayerStateAsync(targetPlayer);
-            await Clients.Group(targetPlayer.MatchId.ToString()).SendAsync("PlayerStateUpdate", targetPlayer);
+            await Clients.Group(targetPlayer.MatchId.ToString()).SendAsync("PlayerStateUpdated", targetPlayer);
         }
         await Clients.Group(targetPlayer.MatchId.ToString()).SendAsync("CollisionOccurred", shooterSessionId, targetSessionId);
     }

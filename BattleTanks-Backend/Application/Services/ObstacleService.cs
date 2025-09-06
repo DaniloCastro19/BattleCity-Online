@@ -1,23 +1,39 @@
-
-
-
-using Microsoft.EntityFrameworkCore.Query.SqlExpressions;
-
 public class ObstacleService : IObstacleService
 {
-    public List<Obstacle> GenerateObstacles(Guid matchId, int count = 10, int width = 80, int height = 80)
+    public List<Obstacle> GenerateObstacles(Guid matchId, int count = 25, int width = 800, int height= 600)
     {
         var seed = matchId.GetHashCode();
         var random = new Random(seed);
         var obstacles = new List<Obstacle>();
+        var gridSize = 40;
+        var gridWidth = width / gridSize;
+        var gridHeight = height / gridSize;
 
-        for (int i = 0; i < count; i++)
+        // List available positions
+        var allPositions = new List<(int, int)>();
+
+        for (int x = 0; x < gridWidth - 1; x++)
         {
-            int x = random.Next(0, width / 40) * 40;
-            int y = random.Next(0, height / 40) * 40;
-
-            obstacles.Add(new Obstacle { X = x, Y = y, Width = 40, Height = 40 });
+            for (int y = 0; y < gridHeight - 1; y++)
+            {
+                allPositions.Add((x, y));
+            }
         }
+
+        allPositions = allPositions.OrderBy(position => random.Next()).ToList();
+
+        for (int i = 0; i < Math.Min(count, allPositions.Count); i++)
+        {
+            var (x, y) = allPositions[i];
+            
+            obstacles.Add(new Obstacle { 
+                X = x * gridSize, 
+                Y = y * gridSize, 
+                Width = gridSize * 2, 
+                Height = gridSize * 2 
+            });
+        }
+
         return obstacles;
     }
 }
