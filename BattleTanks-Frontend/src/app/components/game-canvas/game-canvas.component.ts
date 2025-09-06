@@ -10,7 +10,6 @@ import { GameStateService } from '../../core/services/game-canvas/game-state.ser
 import { InputHandlerService } from '../../core/services/game-canvas/input-handler.service';
 import { GameHubService } from '../../core/services/hubs/game-hub.service';
 import { GameStore } from '../../core/store/game/game.store';
-import { GameHubManagerService } from '../../core/services/hubs/game-hub-manager.service';
 import { PlayerSyncService } from '../../core/services/player/player-sync.service';
 import { MatchCoordinationService } from '../../core/services/hubs/match-coordination.service';
 import { AuthService } from '../../core/services/auth/auth.service';
@@ -64,6 +63,7 @@ export class GameCanvasComponent implements AfterViewInit, OnDestroy {
   }
 
   ngAfterViewInit(): void {
+    
     this.ctx = this.canvasRef.nativeElement.getContext('2d')!;
     this.setupControls();
     this.setupGameListeners();
@@ -83,7 +83,7 @@ export class GameCanvasComponent implements AfterViewInit, OnDestroy {
       })
     );
 
-     this.subscription.add(
+    this.subscription.add(
       this.gameHubService.obstaclesReceived$.subscribe(obstacles => {
         console.log("Obstacles received: ", obstacles);
       })
@@ -95,6 +95,20 @@ export class GameCanvasComponent implements AfterViewInit, OnDestroy {
         // Add bullet from another player
           this.gameStateService.addBullet(bullet.x, bullet.y, bullet.dir, sessionId);
         }
+      })
+    );
+
+    this.subscription.add(
+      this.gameHubService.gameStateReceived$.subscribe(players => {
+        console.log("Received initial game state with players:", players);
+        this.gameStore.setPlayers(players);
+      })
+    );
+    
+    this.subscription.add(
+      this.gameHubService.playerConnected$.subscribe(player => {
+        console.log("New player connected:", player);
+        this.gameStore.addPlayer(player);
       })
     );
 
@@ -140,9 +154,20 @@ export class GameCanvasComponent implements AfterViewInit, OnDestroy {
     
     // Verify obstacles collisions
     if (!this.checkPlayerCollision(newX, newY)) {
-      this.playerStore.updatePosition({x: newX, y: newY});
-      this.playerStore.updateDirection(dir);
-      await this.playerSyncService.syncPlayerPosition();
+        const newPosition = {x: newX, y: newY};
+        this.playerStore.updatePosition(newPosition);
+        this.playerStore.updateDirection(dir);
+        await this.playerSyncService.syncPlayerPosition();
+        
+        // if (this.sessionId) {
+        //     const updatedPlayer = {
+        //         ...this.playerStore.currentPlayer(),
+        //         position: newPosition,
+        //         direction: dir
+        //     };
+        //     this.gameStore.updatePlayer(updatedPlayer as Player);
+        // }
+        
     }
   }
 
@@ -280,7 +305,7 @@ export class GameCanvasComponent implements AfterViewInit, OnDestroy {
     return false;
   }
 
-   private syncLocalPlayerToGameStore(): void {
+  private syncLocalPlayerToGameStore(): void {
     if (!this.sessionId) return;
 
     const localPlayerState = {
@@ -309,12 +334,11 @@ export class GameCanvasComponent implements AfterViewInit, OnDestroy {
     this.renderingService.drawBullets(this.ctx, this.gameStateService.bullets);
     
     const allPlayers = this.gameStore.players();
-    console.log("Rendering players: ", allPlayers.length, 'Current sessionId:', this.sessionId);
-    
-   if (allPlayers.length === 0) {
-      console.warn('No players to render!');
-    }
-
+    console.log('=== RENDER DEBUG ===');
+    console.log('Players to render:', allPlayers.length);
+    console.log('Current sessionId:', this.sessionId);
+    console.log('Players:', allPlayers.map(p => ({id: p.sessionId, pos: p.position, username: p.username})));
+    console.log('==================');
     this.renderingService.drawAllPlayers(this.ctx, allPlayers, this.sessionId!);
   }
 

@@ -77,8 +77,15 @@ export class WaitingRoomComponent implements OnInit, OnDestroy{
       );
     
     this.subscriptions.add(
-        this.roomHubService.gameStarted$.subscribe(matchId => {
-          this.router.navigate(['/game', matchId]);
+        this.roomHubService.gameStarted$.subscribe(async matchId => {
+          try {
+            await new Promise(resolve => setTimeout(resolve, 1000));
+            this.coordinationService.setCurrentMatchId(matchId);
+            this.router.navigate(['/game', matchId]);
+
+          } catch (error) {
+            console.error("Error transitionin to game: ", error);
+          }
         })
       );
   }

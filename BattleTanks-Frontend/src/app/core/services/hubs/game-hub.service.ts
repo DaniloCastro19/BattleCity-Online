@@ -10,6 +10,7 @@ import { PlayerStore } from '../../store/player/player.state';
   providedIn: 'root'
 })
 export class GameHubService {
+
   private hub: HubConnection;
   
   private gameStore = inject(GameStore);
@@ -28,6 +29,8 @@ export class GameHubService {
   public obstacleDestroyed$ = new Subject<number>();
   public playerDisconnected$ = new Subject<string>();
   public connectionState$ = new BehaviorSubject<string>('Disconnected');
+  public gameStateReceived$ = new Subject<any>();
+  public playerConnected$ = new Subject<any>();
 
   constructor() {
     this.hub = new HubConnectionBuilder()
@@ -74,6 +77,19 @@ export class GameHubService {
       this.matchEnded$.next(matchId);
     });
 
+    this.hub.on('GameStateReceived', (players: Player[]) => {
+      this.gameStateReceived$.next(players);
+    });
+
+    this.hub.on('PlayerConnected', (player: Player) => {
+      this.playerConnected$.next(player);
+    });
+    
+    this.hub.on('PlayerRegistered', (player: Player) => {
+      console.log('Hub received PlayerRegistered:', player);
+      this.playerRegistered$.next(player);
+    });
+
     this.hub.on('PlayerDisconnected', (sessionId: string) => {
       this.playerDisconnected$.next(sessionId);
     });
@@ -94,37 +110,45 @@ export class GameHubService {
         }
       }),
 
-      this.playerStateUpdated$.subscribe(player => {
-        console.log("Player updated: ", player);
-        this.gameStore.updatePlayer(player);
+    this.playerStateUpdated$.subscribe(player => {
+      console.log("Player updated: ", player);
+      this.gameStore.updatePlayer(player);
 
-        // If its the current player, update PlayerStore
-        if (player.sessionId === this.gameStore.currentPlayerId()){
-          this.playerStore.updatePlayer(player);
-        }
-      }),
-      
-      this.bulletFired$.subscribe(data => {
-        console.log("Bullet fired ", data);
-      }),
-      
-      this.collisionOccurred$.subscribe(({shooterId, targetId})=> {
-        console.log("Collision occurred", shooterId, targetId);
-        this.gameStore.processCollision(shooterId, targetId);
-      }),
+      // If its the current player, update PlayerStore
+      if (player.sessionId === this.gameStore.currentPlayerId()){
+        this.playerStore.updatePlayer(player);
+      }
+    }),
 
-      this.currentPlayers$.subscribe(players => {
-        console.log("Current players received", players);
-        this.gameStore.setPlayers(players);
-      }),
+    this.bulletFired$.subscribe(data => {
+      console.log("Bullet fired ", data);
+    }),
+    
+    this.collisionOccurred$.subscribe(({shooterId, targetId})=> {
+      console.log("Collision occurred", shooterId, targetId);
+      this.gameStore.processCollision(shooterId, targetId);
+    }),
 
-      this.playerDisconnected$.subscribe(sessionId =>{
-        console.log("Player disconnected", sessionId);
-        this.gameStore.removePlayer(sessionId);
-      })
+    this.currentPlayers$.subscribe(players => {
+      console.log("Current players received", players);
+      this.gameStore.setPlayers(players);
+    }),
+
+    this.playerDisconnected$.subscribe(sessionId =>{
+      console.log("Player disconnected", sessionId);
+      this.gameStore.removePlayer(sessionId);
+    })
     );
   }
 
+  async requestGameState(matchId: string) {
+    try { 
+      await this.hub.invoke('RequestGameState', matchId);
+    } catch (error) {
+      console.error('Error requesting game state', error);
+      throw error;
+    }
+  }
 
   private monitorConection(): void {
     this.hub.onreconnecting(() => {
@@ -155,7 +179,7 @@ export class GameHubService {
   }
 
   
-  async joinMatch(matchId:string, sessionId: string): Promise<void> {
+  async joinMatch(matchId:string, sessionId: string | null): Promise<void> {
     try {
       await this.hub.invoke('JoinMatch', matchId, sessionId);
     } catch (error) {

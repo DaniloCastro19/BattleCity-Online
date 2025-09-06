@@ -130,7 +130,6 @@ export class MatchCoordinationService {
     this.currentSessionId = null;
     this.gameHubService.disconnect();
   }
-
   
   getCurrentSessionId(): string | null {
     return this.currentSessionId;
@@ -138,6 +137,10 @@ export class MatchCoordinationService {
 
   getCurrentMatchId(): string | null {
     return this.currentMatchId;
+  }
+
+  setCurrentMatchId(matchId:string): void {
+    this.currentMatchId = matchId;
   }
 
 }
