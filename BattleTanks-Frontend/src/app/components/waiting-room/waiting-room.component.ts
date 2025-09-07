@@ -54,15 +54,6 @@ export class WaitingRoomComponent implements OnInit, OnDestroy{
     });
   }
 
-  // private async joinRoom(): Promise<void> {
-  //   try {
-  //     await this.coordinationService.joinRoom(this.roomId);
-  //   } catch (error) {
-  //     console.error('Failed to join room:', error);
-  //     this.router.navigate(['/lobby']);
-  //   }
-  // }
-
   private setupListeners(): void {
     this.subscriptions.add(
       this.roomHubService.playerJoined$.subscribe(connectionId => {

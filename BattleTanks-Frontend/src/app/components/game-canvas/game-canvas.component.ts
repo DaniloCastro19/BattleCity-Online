@@ -63,12 +63,50 @@ export class GameCanvasComponent implements AfterViewInit, OnDestroy {
   }
 
   ngAfterViewInit(): void {
-    
+    // this.initializeGameState();
     this.ctx = this.canvasRef.nativeElement.getContext('2d')!;
     this.setupControls();
     this.setupGameListeners();
     this.gameLoop();
   }
+
+// THERE IS NO FUCKING DIFFERENCE
+
+  // async initializeGameState() {
+  //   try {
+  //     await this.gameHubService.connect();
+
+  //     const matchId = this.matchCoordinationService.getCurrentMatchId();
+  //     const sessionId = this.matchCoordinationService.getCurrentSessionId();
+
+  //     if (matchId && sessionId) {
+  //         await this.gameHubService.joinMatch(matchId, sessionId);
+          
+  //         // Esperar a recibir el estado del juego
+  //         await new Promise<void>((resolve) => {
+  //             const subscription = this.gameHubService.gameStateReceived$.subscribe((players) => {
+  //                 console.log('Received initial game state:', players);
+  //                 this.gameStore.setPlayers(players);
+                  
+  //                 // Actualizar PlayerStore para el jugador actual
+  //                 const currentPlayer = players.find((p: { sessionId: string; }) => p.sessionId === sessionId);
+  //                 if (currentPlayer) {
+  //                     this.playerStore.updatePlayer(currentPlayer);
+  //                 }
+                  
+  //                 subscription.unsubscribe();
+  //                 resolve();
+  //             });
+              
+  //             // Timeout de seguridad
+  //             setTimeout(() => resolve(), 5000);
+  //         });
+  //       }
+  //   } catch (error) {
+  //       console.error('Failed to initialize game state: ', error);
+  //   }
+
+  // }
 
   ngOnDestroy(): void {
     cancelAnimationFrame(this.animationId);
@@ -101,7 +139,7 @@ export class GameCanvasComponent implements AfterViewInit, OnDestroy {
     this.subscription.add(
       this.gameHubService.gameStateReceived$.subscribe(players => {
         console.log("Received initial game state with players:", players);
-        // this.gameStore.setPlayers(players);
+        this.gameStore.setPlayers(players);
          this.syncLocalPlayerToGameStore();
       })
     );
@@ -109,7 +147,7 @@ export class GameCanvasComponent implements AfterViewInit, OnDestroy {
     this.subscription.add(
       this.gameHubService.playerConnected$.subscribe(player => {
         console.log("New player connected:", player);
-        // this.gameStore.addPlayer(player);
+        this.gameStore.addPlayer(player);
       })
     );
 
