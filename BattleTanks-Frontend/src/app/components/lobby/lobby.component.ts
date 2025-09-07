@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, inject, OnDestroy, OnInit } from '@angular/core';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { AsyncPipe } from '@angular/common';
 import { Router } from '@angular/router';
@@ -8,6 +8,7 @@ import { LobbyService } from '../../core/services/lobby/lobby.service';
 import { HttpErrorResponse } from '@angular/common/http';
 import { AuthService } from '../../core/services/auth/auth.service';
 import { MatchCoordinationService } from '../../core/services/hubs/match-coordination.service';
+import { LobbyStore } from '../../core/store/lobby/lobby.store';
 
 @Component({
   selector: 'app-waiting-room',
@@ -17,22 +18,28 @@ import { MatchCoordinationService } from '../../core/services/hubs/match-coordin
 })
 export class LobbyComponent implements OnInit, OnDestroy{
 
-  rooms$!:Observable<any[]>;
-  // private roomSubscription: Subscription | null = null;
   newRoomName: string = '';
   maxPlayers: number = 4;
   errorMessage: string = '';
 
-  // Pagination variables
-  currentPage: number = 1;
-  pageSize: number = 10;
-  totalCount: number = 0;
-  totalPages: number = 0;
-
   private subscriptions: Subscription = new Subscription();
+  private lobbyStore = inject(LobbyStore);
+  private lobbyService = inject(LobbyService);
+
+  // Pagination reactve variables
+  rooms = this.lobbyStore.rooms; 
+  currentPage = this.lobbyStore.currentPage;
+  pageSize = this.lobbyStore.pageSize;
+  totalCount = this.lobbyStore.totalCount;
+  totalPages = this.lobbyStore.totalPages;
+  loading = this.lobbyStore.loading;
+  hasNextPage = this.lobbyStore.hasNextPage;
+  hasPrevPage = this.lobbyStore.hasPrevPage;
+  paginationInfo = this.lobbyStore.paginationInfo;
+
   
 
-  constructor(private lobbyService: LobbyService,
+  constructor(
     private router: Router, 
     public authService: AuthService,
     private matchCoordinationService: MatchCoordinationService
@@ -41,10 +48,10 @@ export class LobbyComponent implements OnInit, OnDestroy{
   }
 
   ngOnInit(): void {
-    this.loadRooms();
-    this.subscriptions = interval(5000).subscribe(() => {
-      this.loadRooms();
-    });
+    this.subscriptions.add(
+      interval(5000).subscribe(() => {
+        this.loadRooms();
+    }));
   }
 
   ngOnDestroy(): void {
@@ -54,38 +61,35 @@ export class LobbyComponent implements OnInit, OnDestroy{
   }
 
   loadRooms(): void {
-    this.rooms$ = this.lobbyService.getRooms(this.currentPage, this.pageSize).pipe(
-      map( response => {
-        this.totalCount = response.totalCount;
-        this.totalPages = response.totalPages
-        console.log(response.rooms);
-        
-        return response.rooms;
-      })
+    this.subscriptions.add(
+      this.lobbyService.getRooms(this.currentPage(), this.pageSize()).subscribe()
     );
   }
 
   goToPage(page: number): void {
-    if (page < 1 || page > this.totalPages) return;
-    this.currentPage = page;
+    if (page < 1 || page > this.totalPages()) return;
+    this.lobbyStore.setPage(page);
     this.loadRooms();
   }
 
   nextPage(): void {
-    if (this.currentPage < this.totalPages){
-      this.currentPage++;
-      this.loadRooms();
+    if (this.currentPage() < this.totalPages()){
+      this.goToPage(this.currentPage() + 1);
     }
   }
 
   prevPage(): void {
-    if (this.currentPage > 1){
-      this.currentPage--;
-      this.loadRooms();
+    if (this.currentPage() > 1){
+      this.goToPage(this.currentPage() - 1)
     }
   }
 
-  // FIX 
+  onPageSizeChange(newSize: number): void {
+  this.lobbyStore.setPageSize(newSize);
+  this.lobbyStore.setPage(1);
+  this.loadRooms();
+}
+
   createRoom(): void {
     if (!this.newRoomName.trim()) return;
     

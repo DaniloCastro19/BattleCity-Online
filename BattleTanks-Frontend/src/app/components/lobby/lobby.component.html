@@ -15,10 +15,16 @@
             </div>
         }
 
+        @if (loading()) {
+            <div class="loading-indicator">Loading rooms...</div>
+        }
+
         <div class="page-selector">
-            <label class=""><strong>Rooms per pages:</strong></label>
+            <label><strong>Rooms per pages:</strong></label>
             <select class="page-selector-form" 
-                    [(ngModel)]="pageSize">
+                    [ngModel]="pageSize()"
+                    (ngModelChange)="onPageSizeChange($event)"
+                    >
                 <option value="1">1</option>
                 <option value="2">2</option>
                 <option value="3">3</option>
@@ -33,28 +39,30 @@
         </div>
 
         <div class="list-group">
-            @if (rooms$ | async; as rooms) {
-                @for (room of rooms; track room.roomId) {
-                    <div class="room-card">
-                        <h3 class="room-name">{{room.name}}</h3>
-                        <h4 class="room-players">Players:{{room.currentPlayers || "0"}}/{{room.maxPlayers}}</h4>
-                        <span class="room-host"><strong>Host:</strong> {{room.hostName}}</span>
-                        <button class="join-btn" (click)="joinRoom(room.roomId)">Join</button>
-                    </div>
+            @for (room of rooms();track room.roomId) {
+                <div class="room-card">
+                    <h3 class="room-name">{{room.name}}</h3>
+                    <h4 class="room-players">Players:{{room.currentPlayers || "0"}}/{{room.maxPlayers}}</h4>
+                    <span class="room-host"><strong>Host:</strong> {{room.hostName}}</span>
+                    <button class="join-btn" (click)="joinRoom(room.roomId)">Join</button>
+                </div>
+            } @empty {
+                @if (!loading()) {
+                    <div class="no-rooms">No rooms available. Create one!</div>
                 }
             }
-            
+        
         </div>
 
         <div class="pagination-controls">
-            <button class="prev-btn pag-btn" (click)="prevPage()" [disabled]="currentPage == 1">
+            <button class="prev-btn pag-btn" (click)="prevPage()" [disabled]="!hasPrevPage() || loading()">
                 Prev
             </button>
             <div>
-                <span class="n-pages">Page {{currentPage}} of {{totalPages}}</span>
+                <span class="n-pages">{{paginationInfo()}}</span>
             </div>
         
-            <button class="next-btn pag-btn" (click)="nextPage()" [disabled]="currentPage == totalPages">
+            <button class="next-btn pag-btn" (click)="nextPage()" [disabled]="!hasNextPage() || loading()">
                 Next
             </button>
         </div>
