@@ -1,4 +1,5 @@
 .chat-container {
+    font-family: Roboto;
     border: 1px solid #ccc;
     border-radius: 8px;
     padding: 15px;
@@ -32,7 +33,7 @@
 }
 
 .outgoing {
-    background-color: #e8f5e9;
+    background-color: #39c445;
     padding: 5px;
     margin-bottom: 5px;
     border-radius: 4px;
@@ -67,7 +68,28 @@
 }
 
 .session-history {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
     margin-top: 15px;
     padding-top: 15px;
     border-top: 1px solid #eee;
+}
+
+.clean-btn {
+    width: 100%;
+    background: #4a6cf7;
+    color: white;
+    border: none;
+    padding: 12px;
+    border-radius: 4px;
+    font-size: 16px;
+    font-weight: 500;
+    cursor: pointer;
+    margin-top: 10px;
+}
+
+.clean-btn:hover {
+    background: #a84242;
 }

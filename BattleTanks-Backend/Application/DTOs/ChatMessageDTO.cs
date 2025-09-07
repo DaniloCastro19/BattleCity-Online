@@ -1,1 +1,1 @@
-public record ChatMessage(string Topic, string Content);
+public record ChatMessageRequest(string Topic, string Content, String Sender);

@@ -14,17 +14,28 @@ public class ChatController : ControllerBase
     }
 
     [HttpPost("send")]
-    public async Task<IActionResult> SendMessage([FromBody] ChatMessage message)
+    public async Task<IActionResult> SendMessage([FromBody] ChatMessageRequest request)
     {
-        await _mqttService.PublishAsync(message.Topic, message.Content, HiveMQtt.MQTT5.Types.QualityOfService.AtLeastOnceDelivery);
-        return Ok();
-    }
+        try
+        {
+            var structuredMessage = new
+            {
+                content = request.Content,
+                sender = request.Sender,
+                timestamp = DateTime.UtcNow,
+                type = "chat"
+            }; 
+            await _mqttService.PublishAsync(
+                request.Topic,
+                request.Content,
+                HiveMQtt.MQTT5.Types.QualityOfService.AtLeastOnceDelivery);
+            return Ok();
+        }
+        catch (Exception ex)
+        {
+            return StatusCode(500, $"Error sending message: {ex.Message}");
+        }
 
-
-    [HttpGet("history/{topic}")]
-    public IActionResult GetHistory(string topic)
-    {
-        return Ok();
     }
 
 }

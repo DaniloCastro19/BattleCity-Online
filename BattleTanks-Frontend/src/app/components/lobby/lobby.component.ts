@@ -12,7 +12,7 @@ import { LobbyStore } from '../../core/store/lobby/lobby.store';
 
 @Component({
   selector: 'app-waiting-room',
-  imports: [FormsModule, AsyncPipe, ReactiveFormsModule],
+  imports: [FormsModule, ReactiveFormsModule],
   templateUrl: './lobby.component.html',
   styleUrl: './lobby.component.scss'
 })

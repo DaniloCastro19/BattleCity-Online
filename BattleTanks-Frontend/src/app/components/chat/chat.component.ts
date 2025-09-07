@@ -25,7 +25,8 @@ export class ChatComponent implements OnInit, OnDestroy{
   currentUser!:string;
 
   constructor(private chatService: ChatService, private authService: AuthService){
-      this.currentUser = this.authService.getUsername();
+    this.clearHistory();
+    this.currentUser = this.authService.getUsername();
   }
 
   ngOnInit(): void {
@@ -38,21 +39,13 @@ export class ChatComponent implements OnInit, OnDestroy{
 
   send(): void {
     if(this.newMessage.trim()){
-      
-      const outgoingMessage: ChatMessage = {
-        topic: this.currentTopic(),
-        message: this.newMessage,
-        timestamp: new Date(),
-        direction: 'Outgoing',
-        sender: this.currentUser
-      };
-      this.chatStore.addMessage(outgoingMessage);
-      
-      this.chatService.sendMessage(this.currentTopic(), this.newMessage);
-      
+      this.chatService.sendMessage(
+        this.currentTopic(),
+        this.newMessage,
+        this.currentUser
+      );
       this.newMessage = '';
     }
-
   }
 
   clearHistory(): void {

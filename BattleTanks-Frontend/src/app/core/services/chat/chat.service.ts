@@ -26,24 +26,46 @@ export class ChatService {
 
     this.mqttService.listen(topic).subscribe({
       next: (message: IMqttMessage) => {
-        const payload = message.payload.toString();
-        const newMessage = {
-          topic: message.topic,
-          message: payload,
-          timestamp: new Date(),
-          direction: 'Incoming'
-        };
+        try {
+          const payload = message.payload.toString();
+          const messageData = JSON.parse(payload);
 
-        this.newMessageSubject.next(newMessage);
+          const newMessage: ChatMessage = {
+            topic: message.topic,
+            message: messageData.content,
+            timestamp: new Date(messageData.timestamp),
+            sender: messageData.sender,
+            direction: 'Incoming'
+          };
+
+          this.newMessageSubject.next(newMessage);
+        } catch (error) {
+            const newMessage: ChatMessage = {
+                topic: message.topic,
+                message: message.payload.toString(),
+                timestamp: new Date(),
+                sender: 'Unknown',
+                direction: 'Incoming'
+            };
+            this.newMessageSubject.next(newMessage);
+        }
+
       },
       error: (error) => console.error(`Error en tópico ${topic}`, error)
     });
   }
 
-  public sendMessage(topic: string, message: string): void{
+  public sendMessage(topic: string, message: string, sender: string): void{
     if (!message.trim()) return;
 
-    this.mqttService.publish(topic, message);
+    const structuredMessage = {
+      content: message,
+      sender: sender,
+      timestamp: new Date().toISOString(),
+      type: 'chat'
+    }
+
+    this.mqttService.publish(topic, JSON.stringify(structuredMessage));
   }
 
   getNewMessage(): Observable<any>{
