@@ -7,6 +7,7 @@ import { CreateRoom } from '../../core/models/room-model';
 import { LobbyService } from '../../core/services/lobby/lobby.service';
 import { HttpErrorResponse } from '@angular/common/http';
 import { AuthService } from '../../core/services/auth/auth.service';
+import { MatchCoordinationService } from '../../core/services/hubs/match-coordination.service';
 
 @Component({
   selector: 'app-waiting-room',
@@ -28,7 +29,11 @@ export class LobbyComponent implements OnInit, OnDestroy{
   totalCount: number = 0;
   totalPages: number = 0;
 
-  constructor(private lobbyService: LobbyService, private router: Router, public authService: AuthService) {
+  constructor(private lobbyService: LobbyService,
+    private router: Router, 
+    public authService: AuthService,
+    private matchCoordinationService: MatchCoordinationService
+  ) {
 
   }
 
@@ -88,7 +93,7 @@ export class LobbyComponent implements OnInit, OnDestroy{
 
     this.lobbyService.createRooms(newRoom).subscribe({
       next: (response) => {
-        console.log("response on component: ", response);
+        this.matchCoordinationService.joinRoom(response.roomId);
         this.router.navigate(["/room", response.roomId])
         this.loadRooms();
       },
@@ -103,10 +108,13 @@ export class LobbyComponent implements OnInit, OnDestroy{
     console.log(roomId);
     this.lobbyService.joinRoom(roomId).subscribe({
       next: () => {
+        this.matchCoordinationService.joinRoom(roomId);
         this.router.navigate(["/room", roomId]);
       },
       error: (error) => {
         this.handleError(error);
+        console.error('Failed to join room:', error);
+        return;
       }
     });
   }

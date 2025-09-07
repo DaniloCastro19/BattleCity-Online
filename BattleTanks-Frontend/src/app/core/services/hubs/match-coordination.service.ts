@@ -14,7 +14,7 @@ import { PlayerStore } from '../../store/player/player.state';
 export class MatchCoordinationService {
 
   private currentRoomId: string | null = null;
-  private currentMatchId: string | null = null;
+  private currentMatchId!: string;
   private currentSessionId: string | null = null;
 
   private gameStore = inject(GameStore);
@@ -44,7 +44,7 @@ export class MatchCoordinationService {
   setupGameHubListeners() {
     this.gameHubService.matchEnded$.subscribe(matchId => {
       if (this.currentMatchId === matchId) {
-        this.cleanupAfterGame();
+        // this.cleanupAfterGame();
       }
     });
   }
@@ -57,8 +57,11 @@ export class MatchCoordinationService {
   }
 
   async startGame(): Promise<void> {
+    console.log("current room id:", this.currentRoomId);
+    
     if (this.currentRoomId) {
       await this.roomHubService.startGame(this.currentRoomId);
+      // await this.gameHubService.joinMatch(this.currentMatchId, this.currentSessionId);
     }
   }
   
@@ -125,11 +128,11 @@ export class MatchCoordinationService {
     return Math.floor(Math.random() * (max - min +1)) + min // +1 makes the max inclusive 
   }
 
-  private cleanupAfterGame() {
-    this.currentMatchId = null;
-    this.currentSessionId = null;
-    this.gameHubService.disconnect();
-  }
+  // private cleanupAfterGame() {
+  //   this.currentMatchId = null;
+  //   this.currentSessionId = null;
+  //   this.gameHubService.disconnect();
+  // }
   
   getCurrentSessionId(): string | null {
     return this.currentSessionId;

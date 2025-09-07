@@ -80,16 +80,21 @@ export class RenderingService {
       const isCurrentPlayer = player.sessionId === currentSessionId;
       
       const color = isCurrentPlayer ? '#1E88E5' : '#E53935';
-      this.drawTank(
-        ctx,
-        player.position.x,
-        player.position.y,
-        player.direction,
-        color
-      );
+    
+      try {
+        this.drawTank(
+          ctx,
+          player.position.x,
+          player.position.y,
+          player.direction,
+          color
+        );
 
-      if (!isCurrentPlayer) {
-        this.drawPlayerInfo(ctx, player);
+        if (!isCurrentPlayer) {
+          this.drawPlayerInfo(ctx, player);
+        }
+      } catch (error) {
+        console.error(`Error rendering player:`, error, player);
       }
 
     });

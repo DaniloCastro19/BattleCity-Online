@@ -23,8 +23,8 @@
       
       <div class="room-actions">
         @if (isHost()) {
-          <button (click)="leaveRoom()" class="btn btn-danger">Cancel Match</button>
           <button (click)="startGame()" class="btn btn-primary">Start match</button>
+          <button (click)="leaveRoom()" class="btn btn-danger">Cancel Match</button>
         }@else {
           <button (click)="leaveRoom()" class="btn btn-danger">Leave Room</button>
         }

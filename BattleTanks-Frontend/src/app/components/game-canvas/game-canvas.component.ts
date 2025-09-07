@@ -101,14 +101,15 @@ export class GameCanvasComponent implements AfterViewInit, OnDestroy {
     this.subscription.add(
       this.gameHubService.gameStateReceived$.subscribe(players => {
         console.log("Received initial game state with players:", players);
-        this.gameStore.setPlayers(players);
+        // this.gameStore.setPlayers(players);
+         this.syncLocalPlayerToGameStore();
       })
     );
     
     this.subscription.add(
       this.gameHubService.playerConnected$.subscribe(player => {
         console.log("New player connected:", player);
-        this.gameStore.addPlayer(player);
+        // this.gameStore.addPlayer(player);
       })
     );
 
@@ -158,16 +159,7 @@ export class GameCanvasComponent implements AfterViewInit, OnDestroy {
         this.playerStore.updatePosition(newPosition);
         this.playerStore.updateDirection(dir);
         await this.playerSyncService.syncPlayerPosition();
-        
-        // if (this.sessionId) {
-        //     const updatedPlayer = {
-        //         ...this.playerStore.currentPlayer(),
-        //         position: newPosition,
-        //         direction: dir
-        //     };
-        //     this.gameStore.updatePlayer(updatedPlayer as Player);
-        // }
-        
+
     }
   }
 
@@ -283,7 +275,7 @@ export class GameCanvasComponent implements AfterViewInit, OnDestroy {
       }
     }
 
-    const allPlayers = this.gameStateService.getAllPlayers();
+    const allPlayers = this.gameStore.players();
     for (const player of allPlayers) {
       if (player.sessionId === shooterSessionId) continue; // To don't colide itself
       
@@ -311,7 +303,7 @@ export class GameCanvasComponent implements AfterViewInit, OnDestroy {
     const localPlayerState = {
       sessionId: this.sessionId,
       userId: this.authService.getUserId(),
-      username: this.currentPlayer()?.username,
+      username: this.authService.getUsername(),
       matchId: this.matchCoordinationService.getCurrentMatchId(),
       position: this.position(),
       direction: this.direction(),
@@ -322,7 +314,7 @@ export class GameCanvasComponent implements AfterViewInit, OnDestroy {
     };
 
     console.log('Syncing local player to GameStore:', localPlayerState);
-    this.gameStore.updatePlayer(localPlayerState as Player);
+    this.gameStore.updatePlayer(localPlayerState);
   }
 
   private render(): void {
@@ -336,9 +328,9 @@ export class GameCanvasComponent implements AfterViewInit, OnDestroy {
     const allPlayers = this.gameStore.players();
     console.log('=== RENDER DEBUG ===');
     console.log('Players to render:', allPlayers.length);
-    console.log('Current sessionId:', this.sessionId);
-    console.log('Players:', allPlayers.map(p => ({id: p.sessionId, pos: p.position, username: p.username})));
-    console.log('==================');
+    // allPlayers.forEach(player =>{
+    //   console.log("Player attemting to render: ", player);
+    // })
     this.renderingService.drawAllPlayers(this.ctx, allPlayers, this.sessionId!);
   }
 

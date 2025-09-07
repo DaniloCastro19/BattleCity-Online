@@ -8,7 +8,6 @@ import { RoomService } from '../../core/services/rooms/room.service';
 import { AuthService } from '../../core/services/auth/auth.service';
 import { WaitingRoomStore } from '../../core/store/room/waiting-room.store';
 import { RoomHubService } from '../../core/services/hubs/room-hub.service';
-import { GameHubService } from '../../core/services/hubs/game-hub.service';
 import { MatchCoordinationService } from '../../core/services/hubs/match-coordination.service';
 
 @Component({
@@ -23,6 +22,7 @@ export class WaitingRoomComponent implements OnInit, OnDestroy{
   roomId!: string;
   currentUser: any;
   private waitingRoomStore = inject(WaitingRoomStore);
+  private coordinationService = inject(MatchCoordinationService);
   roomDetails = this.waitingRoomStore.roomDetails;
   isHost = this.waitingRoomStore.isHost;
   private subscriptions: Subscription = new Subscription();
@@ -32,7 +32,7 @@ export class WaitingRoomComponent implements OnInit, OnDestroy{
     private router: Router,
     private roomService: RoomService,
     private roomHubService: RoomHubService,
-    private coordinationService: MatchCoordinationService,
+    // private coordinationService: MatchCoordinationService,
     private authService: AuthService,
   ) {
     this.roomId = this.route.snapshot.paramMap.get('id') || '';
@@ -45,7 +45,7 @@ export class WaitingRoomComponent implements OnInit, OnDestroy{
   }
 
   ngOnInit(): void {
-    this.joinRoom();
+    // this.joinRoom();
     this.setupListeners();
     this.loadRoomDetails(this.roomId);
 
@@ -54,14 +54,14 @@ export class WaitingRoomComponent implements OnInit, OnDestroy{
     });
   }
 
-  private async joinRoom(): Promise<void> {
-    try {
-      await this.coordinationService.joinRoom(this.roomId);
-    } catch (error) {
-      console.error('Failed to join room:', error);
-      this.router.navigate(['/lobby']);
-    }
-  }
+  // private async joinRoom(): Promise<void> {
+  //   try {
+  //     await this.coordinationService.joinRoom(this.roomId);
+  //   } catch (error) {
+  //     console.error('Failed to join room:', error);
+  //     this.router.navigate(['/lobby']);
+  //   }
+  // }
 
   private setupListeners(): void {
     this.subscriptions.add(
