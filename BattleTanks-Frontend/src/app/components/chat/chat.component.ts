@@ -1,8 +1,7 @@
-import { Component, inject, input, OnDestroy, OnInit, signal } from '@angular/core';
+import { Component, inject, OnDestroy, OnInit } from '@angular/core';
 import { ChatService } from '../../core/services/chat/chat.service';
 import { Subscription } from 'rxjs';
 import { FormsModule } from "@angular/forms";
-import { ChatMessage } from '../../core/models/chat-message.model';
 import { ChatStore } from '../../core/store/chat/chat.store';
 import { AuthService } from '../../core/services/auth/auth.service';
 import { CommonModule } from '@angular/common';

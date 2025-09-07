@@ -63,50 +63,55 @@ export class GameCanvasComponent implements AfterViewInit, OnDestroy {
   }
 
   ngAfterViewInit(): void {
-    // this.initializeGameState();
     this.ctx = this.canvasRef.nativeElement.getContext('2d')!;
-    this.setupControls();
-    this.setupGameListeners();
-    this.gameLoop();
+    this.initializeGame();
   }
 
-// THERE IS NO FUCKING DIFFERENCE
+  async initializeGame() {
+    try {
+      console.log('Starting game initialization...');
+      
+      await this.gameHubService.connect();
 
-  // async initializeGameState() {
-  //   try {
-  //     await this.gameHubService.connect();
+      const matchId = this.matchCoordinationService.getCurrentMatchId();
+      const sessionId = this.matchCoordinationService.getCurrentSessionId();
 
-  //     const matchId = this.matchCoordinationService.getCurrentMatchId();
-  //     const sessionId = this.matchCoordinationService.getCurrentSessionId();
+      if (!matchId || !sessionId) {
+        throw new Error('Missing matchId or sessionId');
+      }
 
-  //     if (matchId && sessionId) {
-  //         await this.gameHubService.joinMatch(matchId, sessionId);
-          
-  //         // Esperar a recibir el estado del juego
-  //         await new Promise<void>((resolve) => {
-  //             const subscription = this.gameHubService.gameStateReceived$.subscribe((players) => {
-  //                 console.log('Received initial game state:', players);
-  //                 this.gameStore.setPlayers(players);
-                  
-  //                 // Actualizar PlayerStore para el jugador actual
-  //                 const currentPlayer = players.find((p: { sessionId: string; }) => p.sessionId === sessionId);
-  //                 if (currentPlayer) {
-  //                     this.playerStore.updatePlayer(currentPlayer);
-  //                 }
-                  
-  //                 subscription.unsubscribe();
-  //                 resolve();
-  //             });
-              
-  //             // Timeout de seguridad
-  //             setTimeout(() => resolve(), 5000);
-  //         });
-  //       }
-  //   } catch (error) {
-  //       console.error('Failed to initialize game state: ', error);
-  //   }
+      this.setupGameListeners();
 
-  // }
+      await this.gameHubService.joinMatch(matchId, sessionId);
+
+      await this.ensureObstaclesLoaded(matchId);
+
+      this.setupControls();
+
+      this.gameLoop();
+
+      console.log('Game initialization complete');
+    } catch (error) {
+      console.error('Failed to initialize game:', error);
+    }
+  }
+  
+  private async ensureObstaclesLoaded(matchId: string) {
+    await this.delay(1000);
+
+    if (!this.gameStateService.areObstaclesReady()) {
+      console.log('Obstacles not ready, requesting explicitly...');
+      await this.gameStateService.requestObstacles(matchId);
+      
+      await this.delay(1000);
+    }
+
+    this.gameStateService.debugObstacles();
+  }
+  private delay(ms: number): Promise<void> {
+    return new Promise(resolve => setTimeout(resolve, ms));
+  }
+
 
   ngOnDestroy(): void {
     cancelAnimationFrame(this.animationId);
@@ -118,6 +123,7 @@ export class GameCanvasComponent implements AfterViewInit, OnDestroy {
     this.subscription.add(
       this.gameHubService.playerStateUpdated$.subscribe(player => {
         console.log("Players updated: ", player);
+        this.gameStore.updatePlayer(player);
       })
     );
 
@@ -360,15 +366,11 @@ export class GameCanvasComponent implements AfterViewInit, OnDestroy {
     
     this.renderingService.clearCanvas(this.ctx, canvas);
     this.renderingService.drawBackground(this.ctx, canvas);
+
     this.renderingService.drawObstacles(this.ctx, this.gameStateService.obstacles);
     this.renderingService.drawBullets(this.ctx, this.gameStateService.bullets);
     
     const allPlayers = this.gameStore.players();
-    console.log('=== RENDER DEBUG ===');
-    console.log('Players to render:', allPlayers.length);
-    // allPlayers.forEach(player =>{
-    //   console.log("Player attemting to render: ", player);
-    // })
     this.renderingService.drawAllPlayers(this.ctx, allPlayers, this.sessionId!);
   }
 

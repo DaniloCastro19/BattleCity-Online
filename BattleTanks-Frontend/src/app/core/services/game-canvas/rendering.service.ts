@@ -15,21 +15,21 @@ export class RenderingService {
   }
 
   drawObstacles(ctx: CanvasRenderingContext2D, obstacles: { x: number; y: number; width: number; height: number }[]): void {
+    console.log('Drawing obstacles:', obstacles);
     ctx.fillStyle = '#d3cdc9ff';
     obstacles.forEach(obs => {
-      ctx.fillRect(obs.x, obs.y, obs.width, obs.height);
+        ctx.fillRect(obs.x, obs.y, obs.width, obs.height);
 
-      ctx.fillStyle = '#b5aea9';
-      ctx.fillRect(obs.x, obs.y, obs.width / 2, obs.height / 2);
-      ctx.fillRect(obs.x + obs.width / 2, obs.y + obs.height / 2, obs.width / 2, obs.height / 2);
-      
-      ctx.fillStyle = '#e6e0db';
-      ctx.fillRect(obs.x + obs.width / 2, obs.y, obs.width / 2, obs.height / 2);
-      ctx.fillRect(obs.x, obs.y + obs.height / 2, obs.width / 2, obs.height / 2);
-      
-      ctx.fillStyle = '#d3cdc9ff';
+        ctx.fillStyle = '#b5aea9';
+        ctx.fillRect(obs.x, obs.y, obs.width / 2, obs.height / 2);
+        ctx.fillRect(obs.x + obs.width / 2, obs.y + obs.height / 2, obs.width / 2, obs.height / 2);
+        
+        ctx.fillStyle = '#e6e0db';
+        ctx.fillRect(obs.x + obs.width / 2, obs.y, obs.width / 2, obs.height / 2);
+        ctx.fillRect(obs.x, obs.y + obs.height / 2, obs.width / 2, obs.height / 2);
+        
+        ctx.fillStyle = '#d3cdc9ff';
     });
-    
   }
 
   drawEnemies(ctx: CanvasRenderingContext2D, enemies: { x: number; y: number }[]): void {

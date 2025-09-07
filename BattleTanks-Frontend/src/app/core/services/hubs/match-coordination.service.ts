@@ -88,6 +88,7 @@ export class MatchCoordinationService {
     // Game events
     await this.gameHubService.connect();
     await this.gameHubService.joinMatch(matchId, this.currentSessionId);
+    await this.gameHubService.requestObstacles(matchId);
     
     await this.gameHubService.registerPlayer(playerState);
 

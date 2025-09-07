@@ -26,7 +26,7 @@ export class GameHubService {
   public joinedMatch$ = new Subject<string>();
   public matchEnded$ = new Subject<string>();
   public obstaclesReceived$ = new Subject<any[]>();
-  public obstacleDestroyed$ = new Subject<number>();
+  public obstacleDestroyed$ = new Subject<{matchId: string, obstacleIndex: number, sessionId: string}>();
   public playerDisconnected$ = new Subject<string>();
   public connectionState$ = new BehaviorSubject<string>('Disconnected');
   public gameStateReceived$ = new Subject<any>();
@@ -62,11 +62,12 @@ export class GameHubService {
     });
 
     this.hub.on('ReceiveObstacles', (obstacles: any[]) => {
+      console.log('Received obstacles from hub:', obstacles);
       this.obstaclesReceived$.next(obstacles);
     });
 
-   this.hub.on('ObstacleDestroyed', (obstacleIndex: number) => {
-      this.obstacleDestroyed$.next(obstacleIndex);
+   this.hub.on('ObstacleDestroyed',  (data: {matchId: string, obstacleIndex: number, sessionId: string}) => {
+      this.obstacleDestroyed$.next(data);
     });
 
     this.hub.on('JoinedMatch', (matchId: string) => {
@@ -203,6 +204,16 @@ export class GameHubService {
     } catch (error) {
       console.error('Error registering player', error);
       throw error;
+    }
+  }
+
+  async requestObstacles(matchId: string){
+    try {
+        console.log("Requesting obstacles to hub");
+        await this.hub.invoke('RequestObstacles', matchId);
+    } catch (error) {
+        console.error('Error requesting obstacles', error);
+        throw error;
     }
   }
 

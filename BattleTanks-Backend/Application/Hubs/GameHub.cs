@@ -72,6 +72,12 @@ public class GameHub : Hub
 
             var currentPlayers = await GetCurrentMatchPlayers(matchId);
             await Clients.Caller.SendAsync("GameStateReceived", currentPlayers);
+            if (Guid.TryParse(matchId, out var matchGuid))
+            {
+                var obstacles = await GetMatchObstacles(matchGuid);
+                await Clients.Caller.SendAsync("ReceiveObstacles", obstacles);
+                Console.WriteLine($"Sent {obstacles.Count} obstacles to player {sessionId}");
+            }
 
             // Get new player info
             var newPlayer = currentPlayers.FirstOrDefault(p => p.SessionId == sessionId);
@@ -88,11 +94,51 @@ public class GameHub : Hub
         }
     }
 
+    private async Task<List<Obstacle>> GetMatchObstacles(Guid matchId)
+    {
+        if (_matchObstacles.TryGetValue(matchId, out var obstacles))
+        {
+            Console.WriteLine($"Retrieved cached obstacles for match {matchId}: {obstacles.Count}");
+            return obstacles;
+        }
+        
+        // If there are no obstacles, generate them
+        obstacles = _obstacleService.GenerateObstacles(matchId);
+        _matchObstacles[matchId] = obstacles;
+        Console.WriteLine($"Generated new obstacles for match {matchId}: {obstacles.Count}");
+        return obstacles;
+    }
+
+
+    public async Task RequestObstacles(string matchId)
+    {
+        try
+        {
+            if (Guid.TryParse(matchId, out var matchGuid))
+            {
+                var obstacles = await GetMatchObstacles(matchGuid);
+                await Clients.Caller.SendAsync("ReceiveObstacles", obstacles);
+                Console.WriteLine($"Sent {obstacles.Count} obstacles for match {matchId}");
+            }
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Error requesting match obstacles: {ex.Message}");
+        }
+    }
+
     public async Task RequestGameState(string matchId)
     {
         var players = await GetCurrentMatchPlayers(matchId);
         await Clients.Caller.SendAsync("GameStateReceived", players);
+        if (Guid.TryParse(matchId, out var matchGuid))
+        {
+            var obstacles = await GetMatchObstacles(matchGuid);
+            await Clients.Caller.SendAsync("ReceiveObstacles", obstacles);
+        }
     }
+    
+
 
 
     private async Task<List<PlayerState>> GetCurrentMatchPlayers(string matchId)
@@ -106,7 +152,7 @@ public class GameHub : Hub
             }
 
             var redisPlayers = await _redisService.GetPlayersByMatchId(matchGuid);
-            
+
             if (redisPlayers != null && redisPlayers.Any())
             {
                 return redisPlayers.ToList();
@@ -216,18 +262,6 @@ public class GameHub : Hub
 
     }
 
-    public async Task<List<Obstacle>> GetMatchObstacles(Guid matchId)
-    {
-        if (_matchObstacles.TryGetValue(matchId, out var obstacles))
-        {
-            return obstacles;
-        }
-        
-        // If there are no obstacles, generate them
-        obstacles = _obstacleService.GenerateObstacles(matchId);
-        _matchObstacles[matchId] = obstacles;
-        return obstacles;
-    }
 
     public async Task ReportObstacleDestroyed(string matchId, int obstacleIndex, string sessionId)
         {

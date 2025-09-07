@@ -1,39 +1,18 @@
 public class ObstacleService : IObstacleService
 {
-    public List<Obstacle> GenerateObstacles(Guid matchId, int count = 25, int width = 800, int height= 600)
+    public List<Obstacle> GenerateObstacles(Guid matchId, int count = 25, int width = 800, int height = 600)
     {
-        var seed = matchId.GetHashCode();
-        var random = new Random(seed);
-        var obstacles = new List<Obstacle>();
-        var gridSize = 40;
-        var gridWidth = width / gridSize;
-        var gridHeight = height / gridSize;
-
-        // List available positions
-        var allPositions = new List<(int, int)>();
-
-        for (int x = 0; x < gridWidth - 1; x++)
+        return new List<Obstacle>
         {
-            for (int y = 0; y < gridHeight - 1; y++)
-            {
-                allPositions.Add((x, y));
-            }
-        }
-
-        allPositions = allPositions.OrderBy(position => random.Next()).ToList();
-
-        for (int i = 0; i < Math.Min(count, allPositions.Count); i++)
-        {
-            var (x, y) = allPositions[i];
-            
-            obstacles.Add(new Obstacle { 
-                X = x * gridSize, 
-                Y = y * gridSize, 
-                Width = gridSize * 2, 
-                Height = gridSize * 2 
-            });
-        }
-
-        return obstacles;
+            new Obstacle(100, 100, 40, 40),
+            new Obstacle(200, 200, 40, 40),
+            new Obstacle(300, 300, 40, 40),
+            new Obstacle(400, 400, 40, 40),
+            new Obstacle(500, 500, 40, 40),
+            new Obstacle(600, 100, 40, 40),
+            new Obstacle(700, 200, 40, 40),
+            new Obstacle(100, 500, 40, 40),
+            new Obstacle(200, 400, 40, 40)
+        };
     }
 }
