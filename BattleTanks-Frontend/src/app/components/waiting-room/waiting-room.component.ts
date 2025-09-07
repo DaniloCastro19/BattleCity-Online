@@ -41,11 +41,9 @@ export class WaitingRoomComponent implements OnInit, OnDestroy{
       userId: this.authService.getUserId()
     }
     this.waitingRoomStore.setUserId(this.currentUser.userId);
-    console.log(`Host value on constructor: ${this.isHost}`);
   }
 
   ngOnInit(): void {
-    // this.joinRoom();
     this.setupListeners();
     this.loadRoomDetails(this.roomId);
 

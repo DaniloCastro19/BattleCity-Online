@@ -18,7 +18,7 @@ import { MatchCoordinationService } from '../../core/services/hubs/match-coordin
 export class LobbyComponent implements OnInit, OnDestroy{
 
   rooms$!:Observable<any[]>;
-  private roomSubscription: Subscription | null = null;
+  // private roomSubscription: Subscription | null = null;
   newRoomName: string = '';
   maxPlayers: number = 4;
   errorMessage: string = '';
@@ -28,6 +28,9 @@ export class LobbyComponent implements OnInit, OnDestroy{
   pageSize: number = 10;
   totalCount: number = 0;
   totalPages: number = 0;
+
+  private subscriptions: Subscription = new Subscription();
+  
 
   constructor(private lobbyService: LobbyService,
     private router: Router, 
@@ -39,14 +42,14 @@ export class LobbyComponent implements OnInit, OnDestroy{
 
   ngOnInit(): void {
     this.loadRooms();
-    this.roomSubscription = interval(5000).subscribe(() => {
+    this.subscriptions = interval(5000).subscribe(() => {
       this.loadRooms();
     });
   }
 
   ngOnDestroy(): void {
-    if (this.roomSubscription) {
-      this.roomSubscription.unsubscribe();
+    if (this.subscriptions) {
+      this.subscriptions.unsubscribe();
     }
   }
 
