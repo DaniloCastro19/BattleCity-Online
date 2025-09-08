@@ -44,6 +44,10 @@ namespace BattleTanks_Backend.Migrations
 
                     b.HasIndex("RoomId");
 
+                    b.HasIndex("StartTime");
+
+                    b.HasIndex("Status");
+
                     b.ToTable("GameMatches");
                 });
 
@@ -83,6 +87,8 @@ namespace BattleTanks_Backend.Migrations
                     b.HasKey("RoomId");
 
                     b.HasIndex("HostId");
+
+                    b.HasIndex("Status");
 
                     b.HasIndex("Name", "HostName", "CurrentPlayers", "MaxPlayers");
 
@@ -154,6 +160,12 @@ namespace BattleTanks_Backend.Migrations
                         .HasColumnType("text");
 
                     b.HasKey("UserId");
+
+                    b.HasIndex("Email")
+                        .IsUnique();
+
+                    b.HasIndex("Username")
+                        .IsUnique();
 
                     b.ToTable("Users");
                 });

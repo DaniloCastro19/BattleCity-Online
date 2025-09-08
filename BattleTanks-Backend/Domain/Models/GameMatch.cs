@@ -1,5 +1,11 @@
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
+using Microsoft.EntityFrameworkCore;
+
+[Index(nameof(RoomId))]
+[Index(nameof(Status))]
+[Index(nameof(StartTime))]
+
 
 public class GameMatch
 {
@@ -12,8 +18,8 @@ public class GameMatch
 
     public DateTime StartTime { get; set; }
     public DateTime? EndTime { get; set; }
-    
-    [Column(TypeName ="varchar(24)")]
+
+    [Column(TypeName = "varchar(24)")]
     public MatchStatus Status { get; set; }
 
     public virtual ICollection<MatchPlayer> Players { get; set; } = new List<MatchPlayer>();

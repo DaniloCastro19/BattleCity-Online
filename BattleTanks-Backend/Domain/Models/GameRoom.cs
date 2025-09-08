@@ -3,6 +3,8 @@ using System.ComponentModel.DataAnnotations.Schema;
 using Microsoft.EntityFrameworkCore;
 
 [Index(nameof(Name), nameof(HostName), nameof(CurrentPlayers), nameof(MaxPlayers))]
+[Index(nameof(Status))]
+[Index(nameof(HostId))]
 public class GameRoom
 {
 
@@ -18,12 +20,12 @@ public class GameRoom
 
     public required string HostName { get; set; }
 
-    [Range(2,8)]
+    [Range(2, 8)]
     public int MaxPlayers { get; set; } = 4;
 
     public int CurrentPlayers { get; set; } = 1;
 
-    [Column(TypeName ="varchar(24)")]
+    [Column(TypeName = "varchar(24)")]
     public RoomStatus Status { get; set; } = RoomStatus.Waiting;
 
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
@@ -32,7 +34,7 @@ public class GameRoom
 
     public virtual ICollection<GameRoomPlayer> Players { get; set; } = new List<GameRoomPlayer>();
 
-   public bool IsFull() => CurrentPlayers >= MaxPlayers;
+    public bool IsFull() => CurrentPlayers >= MaxPlayers;
 
     public bool IsHost(Guid userId) => HostId == userId;
 

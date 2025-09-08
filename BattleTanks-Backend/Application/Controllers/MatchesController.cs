@@ -80,6 +80,7 @@ public class MatchesController : ControllerBase
             .Include(match => match.Players)
             .ThenInclude(player => player.User)
             .Include(match => match.GameRoom)
+            .AsNoTracking()
             .FirstOrDefaultAsync(match => match.MatchId == matchId);
 
         if (match == null) return NotFound("Match not found");

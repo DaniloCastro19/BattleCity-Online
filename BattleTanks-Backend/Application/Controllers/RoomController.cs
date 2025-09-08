@@ -35,7 +35,9 @@ public class RoomsController : ControllerBase
         var rooms = await query
             .Skip((page - 1) * pageSize)
             .Take(pageSize)
+            .AsNoTracking()
             .ToListAsync();
+
         var totalPages = (int)Math.Ceiling(totalCount / (double)pageSize);
 
         var response = rooms.Select(room => new RoomsResponseDTO(
@@ -90,6 +92,7 @@ public class RoomsController : ControllerBase
         var room = await _context.GameRooms
         .Include(room => room.Players)
         .ThenInclude(player => player.User)
+        .AsNoTracking()
         .FirstOrDefaultAsync(r => r.RoomId == roomId);
 
         if (room == null) return NotFound("Room not found");
