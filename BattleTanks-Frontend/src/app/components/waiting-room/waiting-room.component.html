@@ -1,92 +1,39 @@
-
-<!-- TODO: Paginated Component -->
-
 <div class="waiting-room-container">
-    <div class="main-content">
-        <div class="rooms-list">
-            <h3>Rooms online</h3>
+  <div class="room-header">
+    <h2>Room: {{ roomDetails()?.name }}</h2>
+    <div class="room-info">
+      <span>Players online: {{ roomDetails()?.currentPlayers }}/{{ roomDetails()?.maxPlayers }}</span>
+      <span>Host: {{ roomDetails()?.hostName }}</span>
 
-            <!-- Error messages  -->
-            @if (errorMessage){
-                <div class="error-alert">
-                    {{errorMessage}}
-                </div>
-            }
+    </div>
+  </div>
 
-            <div class="page-selector">
-                <label class="">Rooms per pages:</label>
-                <select class="page-selector-form" 
-                        [(ngModel)]="pageSize">
-                    <option value="1">1</option>
-                    <option value="2">2</option>
-                    <option value="3">3</option>
-                    <option value="4">4</option>
-                    <option value="5">5</option>
-                    <option value="6">6</option>
-                    <option value="7">7</option>
-                    <option value="8">8</option>
-                    <option value="9">9</option>
-                    <option value="10" selected>10</option>
-                </select>
-            </div>
-
-            <div class="list-group">
-                @if (rooms$ | async; as rooms) {
-                    @for (room of rooms; track room.roomId) {
-                        <div class="room-card">
-                            <h5 class="room-name">{{room.name}}</h5>
-                            <span class="room-players"><strong>Players:</strong> {{room.currentPlayers || "0"}}/{{room.maxPlayers}}</span>
-                            <span class="room-host">Host: {{room.hostName}}</span>
-                            <button class="join-btn" (click)="joinRoom(room.roomId)">Join</button>
-                        </div>
-                    }
+  <div class="room-content">
+    <div class="players-section">
+      <h3>Players Waiting</h3>
+      <div class="players-list">
+        @for (player of roomDetails()?.players; track player.userId) {
+            <div class="player-card">
+                <span class="player-name">{{ player.username }}</span>
+                @if (player.isHost) {
                 }
-                
             </div>
-
-            <div class="pagination-controls">
-                <button class="prev-btn" (click)="prevPage()" [disabled]="currentPage == 1">
-                    Prev
-                </button>
-                <div>
-                    <span class="n-pages">Page {{currentPage}} of {{totalPages}}</span>
-                </div>
-            
-                <button class="next-btn" (click)="nextPage()" [disabled]="currentPage == totalPages">
-                    Next
-                </button>
-            </div>
-        </div>
-
-    <!-- Create room -->
-        <div class="create-container">
-            <h4>Crear Nueva Sala</h4>
-            <div class="card-body">
-                <input 
-                    type="text" 
-                    [(ngModel)]="newRoomName" 
-                    placeholder="Room name"
-                >
-                <div class="maxPlayer-selector">
-                    <select [(ngModel)]="maxPlayers">
-                        <option value="2">2 players</option>
-                        <option value="3">3 Players</option>
-                        <option value="4" selected>4 Players</option>
-                    </select>
-                    </div>
-                    <button 
-                        class="createRoom-btn" 
-                        (click)="createRoom()"
-                        [disabled]="!newRoomName.trim()"
-                        >
-                        Create Room
-                    </button>
-                </div>
-        </div>
+        }
+      </div>
+      
+      <div class="room-actions">
+        @if (isHost()) {
+          <button (click)="startGame()" class="btn btn-primary">Start match</button>
+          <button (click)="leaveRoom()" class="btn btn-danger">Cancel Match</button>
+        }@else {
+          <button (click)="leaveRoom()" class="btn btn-danger">Leave Room</button>
+        }
+        
+      </div>
     </div>
-    
-    <!-- Chat -->
+
     <div class="chat-section">
-        <app-chat></app-chat>
+      <app-chat></app-chat>
     </div>
+  </div>
 </div>

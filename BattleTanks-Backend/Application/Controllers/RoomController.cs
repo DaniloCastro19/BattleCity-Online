@@ -16,9 +16,11 @@ public class RoomsController : ControllerBase
         _context = context;
     }
 
+    [Authorize(AuthenticationSchemes = JwtBearerDefaults.AuthenticationScheme)]
     [HttpGet]
     public async Task<IActionResult> GetRooms([FromQuery] int page = 1, [FromQuery] int pageSize = 10)
     {
+
         int PAGINATION_LIMIT = 10;
         if (page < 1) page = 1;
         if (pageSize < 1 || pageSize > PAGINATION_LIMIT) pageSize = PAGINATION_LIMIT;
@@ -33,7 +35,9 @@ public class RoomsController : ControllerBase
         var rooms = await query
             .Skip((page - 1) * pageSize)
             .Take(pageSize)
+            .AsNoTracking()
             .ToListAsync();
+
         var totalPages = (int)Math.Ceiling(totalCount / (double)pageSize);
 
         var response = rooms.Select(room => new RoomsResponseDTO(
@@ -67,17 +71,52 @@ public class RoomsController : ControllerBase
 
         var user = await _context.Users.FirstOrDefaultAsync(user => user.UserId == userUID);
         if (user == null) return Unauthorized();
+
         var room = new GameRoom
         {
             Name = dto.name,
+            HostId = userUID,
             HostName = user.Username,
-            MaxPlayers = dto.maxPlayers
+            MaxPlayers = dto.maxPlayers,
         };
 
         _context.GameRooms.Add(room);
         await _context.SaveChangesAsync();
+        return CreatedAtAction(nameof(GetRoomDetails), new {roomId = room.RoomId}, room);
+    }
 
-        return Created();
+    [Authorize(AuthenticationSchemes = JwtBearerDefaults.AuthenticationScheme)]
+    [HttpGet("{roomId}")]
+    public async Task<IActionResult> GetRoomDetails(Guid roomId)
+    {
+        var room = await _context.GameRooms
+        .Include(room => room.Players)
+        .ThenInclude(player => player.User)
+        .AsNoTracking()
+        .FirstOrDefaultAsync(r => r.RoomId == roomId);
+
+        if (room == null) return NotFound("Room not found");
+
+        var response = new RoomDetailsDTO
+        {
+            RoomId = room.RoomId,
+            Name = room.Name,
+            HostName = room.HostName,
+            HostId = room.HostId,
+            MaxPlayers = room.MaxPlayers,
+            CurrentPlayers = room.CurrentPlayers,
+            Status = room.Status,
+            CreatedAt = room.CreatedAt,
+            Players = room.Players.Select(roomPlayer => new PlayerInfoDTO
+            {
+                UserId = roomPlayer.UserId,
+                Username = roomPlayer.User.Username,
+                IsHost = roomPlayer.UserId == room.HostId,
+                JoinedAt = roomPlayer.JoinedAt
+            }).ToList()
+        };
+
+        return Ok(response);
     }
 
     [Authorize(AuthenticationSchemes = JwtBearerDefaults.AuthenticationScheme)]
@@ -96,9 +135,69 @@ public class RoomsController : ControllerBase
 
         if (room.CurrentPlayers >= room.MaxPlayers) return Conflict("Room is full");
 
-        room.CurrentPlayers++;
+
+        var user = await _context.Users.FindAsync(userUID);
+        if (user == null) return Unauthorized();
+
+        try
+        {
+            room.AddPlayer(user);
+            await _context.SaveChangesAsync();
+
+            return Ok(new { Message = "Joined room successfully" });
+        }
+        catch (InvalidOperationException ex)
+        {
+            return Conflict(ex.Message);
+        }
+    }
+
+    [Authorize(AuthenticationSchemes = JwtBearerDefaults.AuthenticationScheme)]
+    [HttpPost("{roomId}/leave")]
+    public async Task<IActionResult> LeaveRoom(Guid roomId)
+    {
+        var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        if (userId == null) return Unauthorized();
+        var userUID = Guid.Parse(userId);
+
+        var room = await _context.GameRooms
+            .FirstOrDefaultAsync(room => room.RoomId == roomId);
+
+        if (room == null) return NotFound("Room not found");
+
+        // if host left, delete the room
+        if (room.HostId == userUID)
+        {
+            _context.GameRooms.Remove(room);
+            await _context.SaveChangesAsync();
+            return Ok(new { Message = "Host cancelled the room" });
+        }
+        room.CurrentPlayers--;
+        await _context.SaveChangesAsync();
+        return Ok(new { Message = "Left room successfully" });
+    }
+
+    [Authorize(AuthenticationSchemes = JwtBearerDefaults.AuthenticationScheme)]
+    [HttpPost("{roomId}/start")]
+    public async Task<IActionResult> StartGame(Guid roomId)
+    {
+        var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        if (userId == null) return Unauthorized();
+        var userUID = Guid.Parse(userId);
+
+        var room = await _context.GameRooms.FindAsync(roomId);
+
+        if (room == null) return NotFound("Room not found");
+
+        // Verify user is the host
+        if (room.HostId != userUID) return Forbid();
+
+        // Change room status to started
+        room.Status = RoomStatus.Started;
         await _context.SaveChangesAsync();
 
-        return Ok(new { Message = "Joined room successfully" });
+        // TODO: Notify game start via gamehub
+        
+        return Ok(new { Message = "Game started" });
     }
 }

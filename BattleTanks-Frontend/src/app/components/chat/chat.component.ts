@@ -1,8 +1,7 @@
-import { Component, inject, input, OnDestroy, OnInit, signal } from '@angular/core';
+import { Component, inject, OnDestroy, OnInit } from '@angular/core';
 import { ChatService } from '../../core/services/chat/chat.service';
 import { Subscription } from 'rxjs';
 import { FormsModule } from "@angular/forms";
-import { ChatMessage } from '../../core/models/chat-message.model';
 import { ChatStore } from '../../core/store/chat/chat.store';
 import { AuthService } from '../../core/services/auth/auth.service';
 import { CommonModule } from '@angular/common';
@@ -25,7 +24,8 @@ export class ChatComponent implements OnInit, OnDestroy{
   currentUser!:string;
 
   constructor(private chatService: ChatService, private authService: AuthService){
-      this.currentUser = this.authService.getUsername();
+    this.clearHistory();
+    this.currentUser = this.authService.getUsername();
   }
 
   ngOnInit(): void {
@@ -38,21 +38,13 @@ export class ChatComponent implements OnInit, OnDestroy{
 
   send(): void {
     if(this.newMessage.trim()){
-      
-      const outgoingMessage: ChatMessage = {
-        topic: this.currentTopic(),
-        message: this.newMessage,
-        timestamp: new Date(),
-        direction: 'Outgoing',
-        sender: this.currentUser
-      };
-      this.chatStore.addMessage(outgoingMessage);
-      
-      this.chatService.sendMessage(this.currentTopic(), this.newMessage);
-      
+      this.chatService.sendMessage(
+        this.currentTopic(),
+        this.newMessage,
+        this.currentUser
+      );
       this.newMessage = '';
     }
-
   }
 
   clearHistory(): void {

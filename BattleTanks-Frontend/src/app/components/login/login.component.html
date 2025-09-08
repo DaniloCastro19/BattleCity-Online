@@ -1,3 +1,12 @@
+@if (showAlert) {
+    <app-alert
+    [message]="alertMessage" 
+    [type]="alertType"
+    (dismissed)="hideAlert()">
+    >
+    </app-alert>
+}
+
 <div class="login-container">
     <div class="login-card">
         <h1 class="title">Welcome Back</h1>
@@ -9,6 +18,7 @@
             
             <button type="submit" class="submit-btn">Login</button>
         </form>
+        <br>
         <a routerLink="/register" class="link">New? Register Here!</a>
     </div>
 

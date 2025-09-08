@@ -1,0 +1,13 @@
+@if (message) {
+    <div [class]="alertClass" role="alert">
+    <div class="alert-content">
+        <span [class]="iconClass"></span>
+        <span class="alert-message">{{ message }}</span>
+    </div>
+    @if(dismissible){
+        <button class="alert-dismiss" (click)="dismiss()"
+            aria-label="Close alert"
+        >&times;</button>
+    }
+    </div>
+}

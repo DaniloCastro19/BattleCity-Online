@@ -1,24 +1,23 @@
-import { Injectable } from '@angular/core';
+import { inject, Injectable } from '@angular/core';
 import { environment } from '../../../../environments/environment.development';
 import { HttpClient, HttpHeaders, HttpParams, ɵHttpInterceptingHandler } from '@angular/common/http';
 import { Observable, tap } from 'rxjs';
 import { PaginatedRoomResponse } from '../../models/pagination.models';
 import { CreateRoom, Room } from '../../models/room-model';
+import { AuthUtilities } from '../../../shared/utilities/AuthUtilities';
+import { LobbyStore } from '../../store/lobby/lobby.store';
 
 
 @Injectable({
   providedIn: 'root'
 })
-export class WaitingRoomService {
+export class LobbyService {
+  
   private apiUrl = `${environment.API_URL}/api/rooms`;
+  private lobbyStore = inject(LobbyStore);
 
-  constructor(private httpClient: HttpClient) { }
+  constructor(private httpClient: HttpClient, private authUtilities: AuthUtilities) { }
 
-
-  private getHeaders(): HttpHeaders {
-    const token = localStorage.getItem("auth_token");
-    return new HttpHeaders().set('Authorization', `Bearer ${token}`);
-  }
 
   getRooms(page: number = 1, pageSize: number = 10): Observable<PaginatedRoomResponse>{
     const startTime = performance.now();
@@ -26,14 +25,20 @@ export class WaitingRoomService {
     .set('page', page.toString())
     .set('pageSize', pageSize.toString());
 
-    return this.httpClient.get<PaginatedRoomResponse>(`${this.apiUrl}`, {params: params})
+    this.lobbyStore.setLoading(true);
+
+    return this.httpClient.get<PaginatedRoomResponse>(`${this.apiUrl}`, {headers: this.authUtilities.getHeaders(),params: params})
     .pipe(
       tap({
           next: (response) => {
             const duration = performance.now() - startTime;
+            this.lobbyStore.setRooms(response);
+            this.lobbyStore.setPage(page);
+            this.lobbyStore.setPageSize(pageSize);
             console.log("Rooms retrieved. Request duration: ", duration);
           },
           error: (error) => {
+            this.lobbyStore.setLoading(false);
             console.error('Get Rooms error');
             throw error;
           }
@@ -44,10 +49,10 @@ export class WaitingRoomService {
 
   createRooms(body:CreateRoom): Observable<any>{
     const startTime = performance.now();
-    return this.httpClient.post(`${this.apiUrl}`, body, {headers:this.getHeaders()})
+    return this.httpClient.post(`${this.apiUrl}`, body, {headers:this.authUtilities.getHeaders()})
     .pipe(
       tap({
-        next: () => {
+        next: (response: any) => {
           const duration = performance.now() - startTime;
           console.log("Rooms created. Request duration: ", duration);
         },
@@ -61,7 +66,7 @@ export class WaitingRoomService {
 
   joinRoom(roomId: string): Observable<any> {
     const startTime = performance.now();
-    return this.httpClient.post(`${this.apiUrl}/${roomId}/join`, {}, { headers: this.getHeaders() }).pipe(
+    return this.httpClient.post(`${this.apiUrl}/${roomId}/join`, {}, { headers: this.authUtilities.getHeaders() }).pipe(
       tap({
         next: () => {
           const duration = performance.now() - startTime;

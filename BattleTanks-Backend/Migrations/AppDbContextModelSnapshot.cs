@@ -21,14 +21,53 @@ namespace BattleTanks_Backend.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
+            modelBuilder.Entity("GameMatch", b =>
+                {
+                    b.Property<Guid>("MatchId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime?>("EndTime")
+                        .HasColumnType("timestamp without time zone");
+
+                    b.Property<Guid>("RoomId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("StartTime")
+                        .HasColumnType("timestamp without time zone");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasColumnType("varchar(24)");
+
+                    b.HasKey("MatchId");
+
+                    b.HasIndex("RoomId");
+
+                    b.HasIndex("StartTime");
+
+                    b.HasIndex("Status");
+
+                    b.ToTable("GameMatches");
+                });
+
             modelBuilder.Entity("GameRoom", b =>
                 {
                     b.Property<Guid>("RoomId")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp without time zone");
+
                     b.Property<int>("CurrentPlayers")
                         .HasColumnType("integer");
+
+                    b.Property<DateTime?>("GameStartedAt")
+                        .HasColumnType("timestamp without time zone");
+
+                    b.Property<Guid>("HostId")
+                        .HasColumnType("uuid");
 
                     b.Property<string>("HostName")
                         .IsRequired()
@@ -41,14 +80,61 @@ namespace BattleTanks_Backend.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
-                    b.Property<int>("Status")
-                        .HasColumnType("integer");
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasColumnType("varchar(24)");
 
                     b.HasKey("RoomId");
+
+                    b.HasIndex("HostId");
+
+                    b.HasIndex("Status");
 
                     b.HasIndex("Name", "HostName", "CurrentPlayers", "MaxPlayers");
 
                     b.ToTable("GameRooms");
+                });
+
+            modelBuilder.Entity("GameRoomPlayer", b =>
+                {
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("GameRoomId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("JoinedAt")
+                        .HasColumnType("timestamp without time zone");
+
+                    b.HasKey("UserId", "GameRoomId");
+
+                    b.HasIndex("GameRoomId");
+
+                    b.ToTable("GameRoomPlayer");
+                });
+
+            modelBuilder.Entity("MatchPlayer", b =>
+                {
+                    b.Property<Guid>("MatchPlayerId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("MatchId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("Score")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("MatchPlayerId");
+
+                    b.HasIndex("MatchId");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("MatchPlayer");
                 });
 
             modelBuilder.Entity("User", b =>
@@ -75,7 +161,90 @@ namespace BattleTanks_Backend.Migrations
 
                     b.HasKey("UserId");
 
+                    b.HasIndex("Email")
+                        .IsUnique();
+
+                    b.HasIndex("Username")
+                        .IsUnique();
+
                     b.ToTable("Users");
+                });
+
+            modelBuilder.Entity("GameMatch", b =>
+                {
+                    b.HasOne("GameRoom", "GameRoom")
+                        .WithMany()
+                        .HasForeignKey("RoomId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("GameRoom");
+                });
+
+            modelBuilder.Entity("GameRoom", b =>
+                {
+                    b.HasOne("User", "Host")
+                        .WithMany("HostedGameRooms")
+                        .HasForeignKey("HostId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Host");
+                });
+
+            modelBuilder.Entity("GameRoomPlayer", b =>
+                {
+                    b.HasOne("GameRoom", "GameRoom")
+                        .WithMany("Players")
+                        .HasForeignKey("GameRoomId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("User", "User")
+                        .WithMany("GameRooms")
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("GameRoom");
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("MatchPlayer", b =>
+                {
+                    b.HasOne("GameMatch", "GameMatch")
+                        .WithMany("Players")
+                        .HasForeignKey("MatchId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("User", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("GameMatch");
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("GameMatch", b =>
+                {
+                    b.Navigation("Players");
+                });
+
+            modelBuilder.Entity("GameRoom", b =>
+                {
+                    b.Navigation("Players");
+                });
+
+            modelBuilder.Entity("User", b =>
+                {
+                    b.Navigation("GameRooms");
+
+                    b.Navigation("HostedGameRooms");
                 });
 #pragma warning restore 612, 618
         }

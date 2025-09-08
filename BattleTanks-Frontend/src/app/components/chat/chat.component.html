@@ -1,3 +1,8 @@
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family=Roboto:ital,wght@0,100..900;1,100..900&display=swap" rel="stylesheet">
+
 <div class="chat-container">
     <h3>Chat</h3>
     <!-- History -->
@@ -17,6 +22,7 @@
     <div class="input-area">
         <input [(ngModel)]="newMessage"
             placeholder="Write a message"
+            (keyup.enter)="send()"
         >
         <button (click)="send()">Send</button>
     </div>
@@ -24,7 +30,7 @@
     <!-- Session History -->
     <div class="session-history">
         <h3>Session History</h3>
-        <button (click)="clearHistory()">Clean History</button>
+        <button (click)="clearHistory()" class="clean-btn">Clean History</button>
     </div>
 
 

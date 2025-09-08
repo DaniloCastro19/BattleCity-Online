@@ -1,123 +1,120 @@
-import { Component, OnInit } from '@angular/core';
-import { FormsModule, ReactiveFormsModule } from '@angular/forms';
-import { AsyncPipe } from '@angular/common';
-import { Router } from '@angular/router';
-import { map, Observable} from 'rxjs';
-import { CreateRoom } from '../../core/models/room-model';
-import { WaitingRoomService } from '../../core/services/waiting-room/waiting-room.service';
-import { HttpErrorResponse } from '@angular/common/http';
-import { AuthService } from '../../core/services/auth/auth.service';
+import { Component, inject, OnDestroy, OnInit } from '@angular/core';
+import { FormsModule } from '@angular/forms';
 import { ChatComponent } from '../chat/chat.component';
+import { Room } from '../../core/models/room-model';
+import { interval, Subscription } from 'rxjs';
+import { ActivatedRoute, Router } from '@angular/router';
+import { RoomService } from '../../core/services/rooms/room.service';
+import { AuthService } from '../../core/services/auth/auth.service';
+import { WaitingRoomStore } from '../../core/store/room/waiting-room.store';
+import { RoomHubService } from '../../core/services/hubs/room-hub.service';
+import { MatchCoordinationService } from '../../core/services/hubs/match-coordination.service';
 
 @Component({
   selector: 'app-waiting-room',
-  imports: [FormsModule, AsyncPipe, ReactiveFormsModule, ChatComponent],
+  imports: [FormsModule, ChatComponent],
   templateUrl: './waiting-room.component.html',
   styleUrl: './waiting-room.component.scss'
 })
-export class WaitingRoomComponent implements OnInit{
+export class WaitingRoomComponent implements OnInit, OnDestroy{
 
-  rooms$!:Observable<any[]>;
-  newRoomName: string = '';
-  maxPlayers: number = 4;
-  errorMessage: string = '';
+  room: Room | null = null;
+  roomId!: string;
+  currentUser: any;
+  private waitingRoomStore = inject(WaitingRoomStore);
+  private coordinationService = inject(MatchCoordinationService);
+  roomDetails = this.waitingRoomStore.roomDetails;
+  isHost = this.waitingRoomStore.isHost;
+  private subscriptions: Subscription = new Subscription();
 
-  // Pagination variables
-  currentPage: number = 1;
-  pageSize: number = 10;
-  totalCount: number = 0;
-  totalPages: number = 0;
-
-  constructor(private roomService: WaitingRoomService, private router: Router, public authService: AuthService) {
-
+  constructor(
+    private route: ActivatedRoute,
+    private router: Router,
+    private roomService: RoomService,
+    private roomHubService: RoomHubService,
+    // private coordinationService: MatchCoordinationService,
+    private authService: AuthService,
+  ) {
+    this.roomId = this.route.snapshot.paramMap.get('id') || '';
+    this.currentUser = {
+      username: this.authService.getUsername(),
+      userId: this.authService.getUserId()
+    }
+    this.waitingRoomStore.setUserId(this.currentUser.userId);
   }
 
   ngOnInit(): void {
-    this.loadRooms();
-    console.log(this.rooms$);
+    this.setupListeners();
+    this.loadRoomDetails(this.roomId);
+
+    this.subscriptions = interval(5000).subscribe(() => {
+      this.loadRoomDetails(this.roomId);
+    });
   }
 
-
-
-  loadRooms(): void {
-    this.rooms$ = this.roomService.getRooms(this.currentPage, this.pageSize).pipe(
-      map( response => {
-        this.totalCount = response.totalCount;
-        this.totalPages = response.totalPages
-        console.log(response.rooms);
-        
-        return response.rooms;
+  private setupListeners(): void {
+    this.subscriptions.add(
+      this.roomHubService.playerJoined$.subscribe(connectionId => {
+        console.log('Player joined:', connectionId);
       })
     );
-  }
 
-  goToPage(page: number): void {
-    if (page < 1 || page > this.totalPages) return;
-    this.currentPage = page;
-    this.loadRooms();
-  }
-
-  nextPage(): void {
-    if (this.currentPage < this.totalPages){
-      this.currentPage++;
-      this.loadRooms();
-    }
-  }
-
-  prevPage(): void {
-    if (this.currentPage > 1){
-      this.currentPage--;
-      this.loadRooms();
-    }
-  }
-
-  createRoom(): void {
-    if (!this.newRoomName.trim()) return;
+    this.subscriptions.add(
+      this.roomHubService.playerLeft$.subscribe(connectionId => {
+          console.log("Player left", connectionId);
+        })
+      );
     
-    const newRoom:CreateRoom = {
-      name:this.newRoomName,
-      maxPlayers: this.maxPlayers
-    };
+    this.subscriptions.add(
+        this.roomHubService.gameStarted$.subscribe(async matchId => {
+          try {
+            await new Promise(resolve => setTimeout(resolve, 1000));
+            this.coordinationService.setCurrentMatchId(matchId);
+            this.router.navigate(['/game', matchId]);
 
-    this.roomService.createRooms(newRoom).subscribe({
-      next: () => {
-        this.loadRooms();
-        this.newRoomName = '';
+          } catch (error) {
+            console.error("Error transitionin to game: ", error);
+          }
+        })
+      );
+  }
+
+  startGame(): void {
+    this.coordinationService.startGame();
+  }
+
+
+  loadRoomDetails(roomId: string): void {
+    this.roomService.getRoomDetails(roomId).subscribe({
+      next: (details) => {
+        this.waitingRoomStore.updateRoomDetails(details);
       },
       error: (error) => {
-        this.handleError(error);
+        console.error('Error loading room details:', error);
+        this.router.navigate(['/lobby']);
       }
     });
   }
 
-  joinRoom(roomId: string): void {
-
-    console.log(roomId);
-    this.roomService.joinRoom(roomId).subscribe({
-      next: () => {
-        this.router.navigateByUrl("/game");
-      },
-      error: (error) => {
-        this.handleError(error);
-      }
-    });
+  leaveRoom(): void {
+    if (this.roomId){
+      this.roomService.leaveRoom(this.roomId).subscribe({
+        next: () => {
+          console.log("room leaved");
+          this.router.navigate(['/lobby']);
+        },
+        error: (error) => {
+          console.error('Error leaving room:', error);
+        }
+      });
+    }
   }
 
-
-  private handleError(error: HttpErrorResponse): void {
-    if (error.status === 409) {
-      if (error.error === 'Room is full') {
-        this.errorMessage = 'Room is full';
-      } else if (error.error === 'User Already exist') {
-        this.errorMessage = 'User Already exist';
-      } else {
-        this.errorMessage = 'Conflict: ' + error.error;
-      }
-    } else if (error.status === 401) {
-      this.errorMessage = 'Not Authorized. Please log in.';
-      this.authService.logout();
-    } 
-    // Hidde message
-    setTimeout(() => this.errorMessage = '', 5000);
+  ngOnDestroy(): void {
+    if (this.subscriptions) {
+      this.subscriptions.unsubscribe();
+    }
+    this.coordinationService.leaveRoom();
   }
+
 }

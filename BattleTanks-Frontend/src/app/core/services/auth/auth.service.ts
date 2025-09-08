@@ -39,7 +39,7 @@ export class AuthService {
           next: (response: any) => {
             console.log(response);
             if (response.token){
-              localStorage.setItem('auth_token', response.token);
+              sessionStorage.setItem('auth_token', response.token);
               console.log("User logged succesfully");
             }
           },
@@ -53,16 +53,32 @@ export class AuthService {
   }
 
   logout(): void {
-    localStorage.removeItem('auth_token');
+    sessionStorage.removeItem('auth_token');
     // TODO: Redirection
   }
 
   getToken(): string | null {
-    return localStorage.getItem('auth_token');
+    return sessionStorage.getItem('auth_token');
   }
 
   isLoggedIn(): boolean {
-    return this.getToken() !== null;
+    const token = this.getToken();
+    if (!token) return false;
+
+    try {
+      const decoded: any = jwtDecode(token);
+      // Verify token expiration
+      const currentTime = Date.now() / 1000;
+
+      if (decoded.exp < currentTime) {
+        this.logout();
+        return false;
+      }
+      return true;
+    } catch (e) {
+      console.error('Error decoding token', e);
+      return false;
+    }
   }
   
   getUsername(): string {
@@ -72,13 +88,26 @@ export class AuthService {
     
     try {
       const decoded: any = jwtDecode(token);
-      console.log(decoded);
       
       return decoded.unique_name || 'Guest';
     } catch (e) {
       console.error('Error decoding token', e);
       return 'Guest';
+    }
   }
-}
 
+  getUserId(): string | null {
+    const token = this.getToken();
+    
+    if (!token) return null;
+    
+    try {
+      const decoded: any = jwtDecode(token);
+      
+      return decoded.nameid || null;
+    } catch (e) {
+      console.error('Error decoding token', e);
+      return null;
+    }
+  }
 }

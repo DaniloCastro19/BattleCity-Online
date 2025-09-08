@@ -1,9 +1,6 @@
 import { signalStore, withState, withMethods, patchState, withComputed } from "@ngrx/signals";
 import { Player, PlayerStatus } from "../../models/player.model";
-import {inject} from '@angular/core';
-import { GameHubService } from "../../services/hubs/game-hub.service";
 import { computed } from "@angular/core";
-import { PlayerHubService } from "../../services/hubs/player-hub.service";
 
 interface GameState {
     players:Player[];
@@ -42,18 +39,6 @@ export const GameStore = signalStore(
             patchState(store, { players });
         },
 
-        // updatePlayerState(update: Partial<Player>){
-        //     const current = store.currentPlayer();
-        //     if (!current) return;
-        //     const updatedPlayer = {...current, ...update};
-        //     patchState(store, state => ({
-        //         players: state.players.map(player =>
-        //             player.sessionId === updatedPlayer.sessionId ? updatedPlayer : player
-        //         )
-        //     }));
-        //     console.log("Player Updated: ", store.currentPlayer());
-        //     return gameHub.updatePlayerState(updatedPlayer);
-        // },
         updatePlayer(updatedPlayer: Player) {
             patchState(store, state => ({
                 players: state.players.map(player =>
@@ -120,13 +105,3 @@ export const GameStore = signalStore(
     }))
 );
 
-
-//      TODO:
-        // reportCollision(targetSessionId:string){
-        //     const shooterId = store.currentPlayerId();
-        //     if (!shooterId) return;
-            
-        //     patchState(store, state => ({
-        //         collisions: [...state.collisions, {shooterId, targetSessionId}]
-        //     }));
-        // }

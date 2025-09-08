@@ -1,38 +1,75 @@
-import { Injectable } from '@angular/core';
-import { PlayerDirection } from '../../models/player.model';
+import { inject, Injectable } from '@angular/core';
+import { Player, PlayerDirection } from '../../models/player.model';
+import { GameHubService } from '../hubs/game-hub.service';
+import { GameStore } from '../../store/game/game.store';
 
 @Injectable({
   providedIn: 'root'
 })
 export class GameStateService {
-  obstacles: { x: number; y: number }[] = [];
+
+  obstacles: { x: number; y: number, width: number, height: number}[] = [];
   enemies: { x: number; y: number }[] = [];
-  bullets: { x: number; y: number; dir: PlayerDirection }[] = [];
+  bullets: { x: number; y: number; dir: PlayerDirection, sessionId?: string}[] = [];
+  
+  gameStore = inject(GameStore);
+  private obstaclesInitialized = false;
 
-  constructor() {
-    this.generateInitialState();
+  constructor(private gameHubService: GameHubService) {
+    this.setupObstaclesUpdates();
   }
 
-  private generateInitialState(): void {
-    // Generate obstacles
-    for (let i = 0; i < 10; i++) {
-      this.obstacles.push({
-        x: Math.floor(Math.random() * 740),
-        y: Math.floor(Math.random() * 540)
-      });
+  private setupObstaclesUpdates(): void {
+    this.gameHubService.obstaclesReceived$.subscribe(obstacles => {
+      console.log('Obstacles received in service:', obstacles);
+      this.obstacles = obstacles || [];
+      this.obstaclesInitialized = true;
+    });
+
+  this.gameHubService.obstacleDestroyed$.subscribe(data => {
+    const { obstacleIndex } = data;
+    if (obstacleIndex >= 0 && obstacleIndex < this.obstacles.length) {
+      console.log(`GameStateService: Removing obstacle at index ${obstacleIndex}`);
+      this.obstacles.splice(obstacleIndex, 1);
     }
-    
-    // Generate enemies
-    for (let i = 0; i < 4; i++) {
-      this.enemies.push({
-        x: Math.floor(Math.random() * 740),
-        y: Math.floor(Math.random() * 540)
-      });
+  });
+  }
+
+  async requestObstacles(matchId: string): Promise<void> {
+    try {
+      console.log('GameStateService: Requesting obstacles for match:', matchId);
+      await this.gameHubService.requestObstacles(matchId);
+    } catch (error) {
+      console.error('GameStateService: Error requesting obstacles:', error);
     }
   }
 
-  addBullet(x: number, y: number, dir: PlayerDirection): any {
-    const bullet:any = { x, y, dir }
+  areObstaclesReady(): boolean {
+    return this.obstaclesInitialized;
+  }
+
+  resetObstacles(): void {
+    this.obstacles = [];
+    this.obstaclesInitialized = false;
+  }
+
+  getAllPlayers(): Player[] {
+    return this.gameStore.players();
+  }
+  
+  getCurrentPlayer(): Player | undefined {
+    return this.gameStore.currentPlayer();
+  }
+
+  getRemotePlayers(): Player[] {
+    return this.gameStore.players().filter(player => 
+      player.sessionId !== this.gameStore.currentPlayerId()
+    );
+  }
+
+
+  addBullet(x: number, y: number, dir: PlayerDirection, sessionId?: string): any {
+    const bullet:any = { x, y, dir, sessionId }
     this.bullets.push(bullet);
     return bullet;
   }
@@ -63,5 +100,12 @@ export class GameStateService {
     this.bullets = this.bullets.filter(b => 
       b.x > 0 && b.x < 800 && b.y > 0 && b.y < 600
     );
+  }
+
+  debugObstacles(): void {
+    console.log('=== OBSTACLES DEBUG ===');
+    console.log('Obstacles initialized:', this.obstaclesInitialized);
+    console.log('Obstacles count:', this.obstacles.length);
+    console.log('Obstacles:', this.obstacles);
   }
 }

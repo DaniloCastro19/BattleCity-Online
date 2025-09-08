@@ -8,3 +8,5 @@ export interface Login {
     email:string,
     password:string
 }
+
+export type AlertType = 'error' | 'success' | 'warning' | 'info';

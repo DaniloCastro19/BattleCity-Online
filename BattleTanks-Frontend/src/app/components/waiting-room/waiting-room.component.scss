@@ -1,72 +1,118 @@
 .waiting-room-container {
-    display: flex;
-    flex-direction: column;
-    // height: 100vh;
-    padding: 10px;
-    background: #f5f7fa;
+  padding: 20px;
+  max-width: 1200px;
+  margin: 0 auto;
+  background-color: #f5f5f5;
+  min-height: 100vh;
 }
 
-.main-content {
+.room-header {
+  background: white;
+  padding: 20px;
+  border-radius: 8px;
+  margin-bottom: 20px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  
+  h2 {
+    margin: 0 0 10px 0;
+    color: #333;
+  }
+  
+  .room-info {
     display: flex;
     gap: 20px;
+    
+    span {
+      padding: 5px 10px;
+      background: #e9ecef;
+      border-radius: 4px;
+      font-size: 14px;
+    }
+  }
 }
+
+.room-content {
+  display: grid;
+  grid-template-columns: 1fr 2fr;
+  gap: 20px;
+  
+  @media (max-width: 768px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.players-section {
+  background: white;
+  padding: 20px;
+  border-radius: 8px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  
+  h3 {
+    margin-top: 0;
+    color: #333;
+  }
+}
+
+.players-list {
+  margin-bottom: 20px;
+}
+
+.player-card {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px;
+  border-bottom: 1px solid #eee;
+  
+  &:last-child {
+    border-bottom: none;
+  }
+}
+
+.host-badge {
+  background: #ffc107;
+  color: #333;
+  padding: 2px 8px;
+  border-radius: 12px;
+  font-size: 12px;
+  font-weight: bold;
+}
+
+.room-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  
+  .btn {
+    padding: 10px;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    font-weight: bold;
+    
+    &.btn-danger {
+      background: #dc3545;
+      color: white;
+      
+      &:hover {
+        background: #c82333;
+      }
+    }
+    
+    &.btn-primary {
+      background: #007bff;
+      color: white;
+      
+      &:hover {
+        background: #0069d9;
+      }
+    }
+  }
+}
+
 .chat-section {
-    margin-top: 10px;
-    flex: 2;
-    position: relative;
-    border-radius: 8px;
-    background: #fff;
-    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+  background: white;
+  padding: 20px;
+  border-radius: 8px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
 }
-
-.rooms-list {
-    flex: 3;
-    background: #fff;
-    border-radius: 8px;
-    padding: 20px;
-    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
-    display: flex;
-    flex-direction: column;
-}
-
-.create-container {
-    background: #fff;
-    border-radius: 8px;
-    padding: 20px;
-    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
-    margin-top: 20px;
-}
-
-.page-selector{
-    display: flex;
-    flex-direction: row;
-    gap: 5px;
-}
-
-.list-group{
-    display: inline-grid;
-    grid-template-columns: auto auto auto auto auto;
-    padding: 10px;
-    align-items: center;
-    justify-content: center;
-    gap: 5px;
-}
-.room-card{
-    padding: 10px;
-    background-color: aliceblue;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 10px;
-    border: 3px dashed rgb(97, 48, 233);
-    border-radius: 5px;
-}
-
-.pagination-controls{
-    display: flex;
-    flex-direction: row;
-    gap: 10px;
-
-}
-
-

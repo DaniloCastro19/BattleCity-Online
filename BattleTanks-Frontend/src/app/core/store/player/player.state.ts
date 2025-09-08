@@ -1,20 +1,21 @@
 import { signalStore, withState, withComputed, withMethods, patchState } from '@ngrx/signals';
 import { Player, PlayerDirection, PlayerPosition, PlayerStatus } from '../../models/player.model';
 import { computed } from '@angular/core';
+
 interface PlayerState {
   player: Player;
 }
 
 export const initialPlayerState: PlayerState = {
   player: {
-      sessionId: '',
-      username: 'Guest',
-      position: { x: 400, y: 300 },
-      direction: 'up',
-      status: 'Alive',
-      hearts: 5,
-      score: 0,
-      ammo: 20,
+    sessionId: '',
+    username: 'Guest',
+    position: { x: 400, y: 300 },
+    direction: 'up',
+    status: 'Alive',
+    hearts: 5,
+    score: 0,
+    ammo: 20,
   }
 };
 
@@ -29,7 +30,8 @@ export const PlayerStore = signalStore(
     hearts: computed(() => player().hearts),
     score: computed(() => player().score),
     ammo: computed(() => player().ammo),
-    currentPlayer: computed(() => player())
+    currentPlayer: computed(() => player()),
+
   })),
   
   withMethods((store) => ({
@@ -38,12 +40,25 @@ export const PlayerStore = signalStore(
         player: { ...state.player, position }
       }));
     },
+
+    updateUsername(username: string) {
+      patchState(store, state => ({
+        player: { ...state.player, username }
+      }));
+    },
     
     updateDirection(direction: PlayerDirection) {
       patchState(store, state => ({
         player: { ...state.player, direction }
       }));
     },
+
+    setSessionId(sessionId: string) {
+      patchState(store, state => ({
+        player: { ...state.player, sessionId }
+      }));
+    },
+
 
     updatePlayer(updates: Partial<Player>) {
       patchState(store, state => ({
@@ -72,10 +87,11 @@ export const PlayerStore = signalStore(
         }
       }));
     },
-    tankDamage(damage: number){
+    
+    takeDamage(){
 
       const currenHearths = store.player().hearts
-      const newHearths = Math.max(0, currenHearths - damage);
+      const newHearths = Math.max(0, currenHearths - 1);
 
       let newStatus:PlayerStatus;
       if(newHearths >=4){

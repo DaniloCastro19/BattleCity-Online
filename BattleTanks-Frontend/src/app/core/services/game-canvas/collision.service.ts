@@ -14,16 +14,13 @@ export class CollisionService {
   
   checkCollision(
     object: {x: number; y: number; width: number; height: number},
-    obstacles: {x: number; y: number;}[],
+    obstacles: {x: number; y: number;  width: number; height: number}[],
     enemies: {x: number; y: number;}[],
     
   ): boolean {
     // Check collision with obstacles
     const obstacleCollision = obstacles.some(obs => {
-      return object.x < obs.x + 40 &&
-             object.x + object.width > obs.x &&
-             object.y < obs.y + 40 &&
-             object.y + object.height > obs.y;
+      return this.isColliding(object, obs)
     });
 
        // Check collision with enemies
@@ -35,5 +32,24 @@ export class CollisionService {
     });
 
     return obstacleCollision || enemyCollision;
+  }
+
+  checkCollisionWithObstacles(
+    object: {x: number; y: number; width: number; height: number},
+    obstacles: {x: number; y: number; width: number; height: number}[]
+  ): boolean {
+    return obstacles.some(obs => {
+      return this.isColliding(object, obs);
+    });
+  }
+
+  checkCollisionWithEnemies(
+    object: {x: number; y: number; width: number; height: number},
+    enemies: {x: number; y: number; width: number; height: number}[]
+  ): boolean {
+    return enemies.some(enemy => {
+      const enemyBox = {x: enemy.x, y: enemy.y, width: enemy.width || 40, height: enemy.height || 40};
+      return this.isColliding(object, enemyBox);
+    });
   }
 }

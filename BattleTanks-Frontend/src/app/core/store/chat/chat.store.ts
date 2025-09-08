@@ -31,7 +31,16 @@ export const ChatStore = signalStore(
         },
     
         addMessage(message: ChatMessage) {
-            patchState(store, { messages: [...store.messages(), message] });
+            const existingMessage = store.messages().find(m => 
+                m.topic === message.topic && 
+                m.message === message.message && 
+                m.sender === message.sender &&
+                Math.abs(m.timestamp.getTime() - message.timestamp.getTime()) < 1000
+            );
+
+            if (!existingMessage) {
+                patchState(store, { messages: [...store.messages(), message] });
+            }
         },
         
         clearMessages() {

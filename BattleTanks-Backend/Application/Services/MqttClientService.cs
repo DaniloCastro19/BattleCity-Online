@@ -1,15 +1,8 @@
-
-
-
-using System.Text;
 using HiveMQtt.Client;
 using HiveMQtt.MQTT5.Types;
 using Microsoft.Extensions.Options;
-using Microsoft.IdentityModel.Protocols.OpenIdConnect;
-using MQTTnet;
+
 using MQTTnet.Client;
-using MQTTnet.Extensions.ManagedClient;
-using MQTTnet.Packets;
 
 public class MqttClientService : IMqttClientService, IHostedService
 {

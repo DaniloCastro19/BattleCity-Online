@@ -1,4 +1,5 @@
 using System.Text;
+using System.Text.Json.Serialization;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
@@ -10,6 +11,7 @@ var builder = WebApplication.CreateBuilder(args);
 // DB Configuration
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection")));
+AppContext.SetSwitch("Npgsql.EnableLegacyTimestampBehavior", true);
 
 // MQTT Configuration
 builder.Services.Configure<MqttSettings>(builder.Configuration.GetSection("MqttSettings"));
@@ -53,6 +55,7 @@ builder.Services.AddAuthentication(options =>
 });
 
 // Add services to the container.
+builder.Services.AddSingleton<IObstacleService, ObstacleService>();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen(config =>
 {
@@ -79,7 +82,12 @@ builder.Services.AddSwaggerGen(config =>
     });
 });
 
-builder.Services.AddControllers();
+builder.Services.AddControllers()
+    .AddJsonOptions(options =>
+    {
+        options.JsonSerializerOptions.ReferenceHandler = ReferenceHandler.IgnoreCycles;
+    });
+
 builder.Services.AddSignalR();
 builder.Services.AddCors(options =>
 {
@@ -108,4 +116,5 @@ app.UseAuthorization();
 app.MapControllers();
 app.MapHub<PlayerHub>("/playerhub");
 app.MapHub<GameHub>("/gamehub");
+app.MapHub<RoomHub>("/roomHub");
 app.Run();

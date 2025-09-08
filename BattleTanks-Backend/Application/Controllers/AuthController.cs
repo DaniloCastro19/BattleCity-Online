@@ -48,7 +48,10 @@ public class AuthController : ControllerBase
     [HttpPost("login")]
     public async Task<IActionResult> Login([FromBody] UserLoginDTO dto)
     {
-        var user = await _context.Users.FirstOrDefaultAsync(user => user.Email == dto.email);
+        var user = await _context.Users
+        .AsNoTracking()
+        .FirstOrDefaultAsync(user => user.Email == dto.email);
+
         if (user == null || !PasswordHelper.VerifyPassword(dto.password, user.PasswordHash, user.PasswordSalt)) return Unauthorized();
 
         var token = PasswordHelper.GenerateJwtToken(user, _config);
@@ -87,6 +90,8 @@ public class AuthController : ControllerBase
         }
         // get user info from token
         var tokenHandler = new JwtSecurityTokenHandler();
+        if (!tokenHandler.CanReadToken(token)) return Unauthorized();
+        
         var jwtToken = tokenHandler.ReadJwtToken(token);
 
         var userIdClaim = jwtToken.Claims.FirstOrDefault(x => x.Type == "nameid");
