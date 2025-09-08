@@ -24,8 +24,6 @@ export class GameStateService {
       console.log('Obstacles received in service:', obstacles);
       this.obstacles = obstacles || [];
       this.obstaclesInitialized = true;
-      console.log('GameStateServices: Obstacles set:', this.obstacles.length, " obstacles");
-
     });
 
   this.gameHubService.obstacleDestroyed$.subscribe(data => {
@@ -33,8 +31,6 @@ export class GameStateService {
     if (obstacleIndex >= 0 && obstacleIndex < this.obstacles.length) {
       console.log(`GameStateService: Removing obstacle at index ${obstacleIndex}`);
       this.obstacles.splice(obstacleIndex, 1);
-    } else {
-      console.warn(`GameStateService: Invalid obstacle index: ${obstacleIndex}, current obstacles: ${this.obstacles.length}`);
     }
   });
   }

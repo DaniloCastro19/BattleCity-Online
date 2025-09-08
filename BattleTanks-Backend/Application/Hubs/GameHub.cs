@@ -11,6 +11,7 @@ public class GameHub : Hub
     private readonly IObstacleService _obstacleService;
 
     private static readonly ConcurrentDictionary<Guid, List<Obstacle>> _matchObstacles = new();
+    private static readonly ConcurrentDictionary<Guid, HashSet<int>> _destroyedObstacles = new();
 
     public GameHub(IRedisService redisService, AppDbContext context, IObstacleService obstacleService)
     {
@@ -60,6 +61,23 @@ public class GameHub : Hub
         }
     }
 
+    private async Task<List<Obstacle>> GetMatchObstacles(Guid matchId)
+    {
+        if (_matchObstacles.TryGetValue(matchId, out var obstacles))
+        {
+            if (_destroyedObstacles.TryGetValue(matchId, out var destroyedIndices))
+            {
+                return obstacles.Where((obs, index) => !destroyedIndices.Contains(index)).ToList();
+            }
+            return obstacles;
+        }
+        
+        obstacles = _obstacleService.GenerateObstacles(matchId);
+        _matchObstacles[matchId] = obstacles;
+        _destroyedObstacles[matchId] = new HashSet<int>();
+        return obstacles;
+    }
+
     public async Task JoinMatch(string matchId, string sessionId)
     {
         var userId = Context.User?.FindFirst(ClaimTypes.NameIdentifier)?.Value;
@@ -92,21 +110,6 @@ public class GameHub : Hub
         {
             Console.WriteLine($"Error in JoinMatch: {ex.Message}");
         }
-    }
-
-    private async Task<List<Obstacle>> GetMatchObstacles(Guid matchId)
-    {
-        if (_matchObstacles.TryGetValue(matchId, out var obstacles))
-        {
-            Console.WriteLine($"Retrieved cached obstacles for match {matchId}: {obstacles.Count}");
-            return obstacles;
-        }
-        
-        // If there are no obstacles, generate them
-        obstacles = _obstacleService.GenerateObstacles(matchId);
-        _matchObstacles[matchId] = obstacles;
-        Console.WriteLine($"Generated new obstacles for match {matchId}: {obstacles.Count}");
-        return obstacles;
     }
 
 
@@ -266,14 +269,22 @@ public class GameHub : Hub
     public async Task ReportObstacleDestroyed(string matchId, int obstacleIndex, string sessionId)
         {
         try
+        {
+            if (Guid.TryParse(matchId, out var matchGuid))
             {
+                if (_destroyedObstacles.TryGetValue(matchGuid, out var destroyedIndices))
+                {
+                    destroyedIndices.Add(obstacleIndex);
+                }
+
                 await Clients.Group(matchId)
                     .SendAsync("ObstacleDestroyed", new { matchId, obstacleIndex, sessionId });
             }
-            catch (Exception ex)
-            {
-                Console.WriteLine($"Error reporting obstacle destroyed: {ex.Message}");
-            }
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Error reporting obstacle destroyed: {ex.Message}");
+        }
         }
 
     public async Task UpdatePlayerState(PlayerStateUpdate update)

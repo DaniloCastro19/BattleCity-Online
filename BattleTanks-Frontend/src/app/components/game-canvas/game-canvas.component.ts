@@ -53,10 +53,16 @@ export class GameCanvasComponent implements AfterViewInit, OnDestroy {
   ammo = this.playerStore.ammo;
   currentPlayer = this.playerStore.currentPlayer;
 
+  position$ = toObservable(this.playerStore.position);
+  direction$ = toObservable(this.playerStore.direction);
+  hearts$ = toObservable(this.playerStore.hearts);
+  score$ = toObservable(this.playerStore.score);
+  ammo$ = toObservable(this.playerStore.ammo);
+  status$ = toObservable(this.playerStore.status)
+  player$ = toObservable(this.playerStore.currentPlayer);
+
   private sessionId = this.matchCoordinationService.getCurrentSessionId();
   private subscription: Subscription = new Subscription();
-  private position$ = toObservable(this.playerStore.position);
-  private direction$ = toObservable(this.playerStore.direction);
 
   constructor(private authService: AuthService){
 
@@ -73,6 +79,8 @@ export class GameCanvasComponent implements AfterViewInit, OnDestroy {
       
       await this.gameHubService.connect();
 
+      this.setupGameListeners();
+
       const matchId = this.matchCoordinationService.getCurrentMatchId();
       const sessionId = this.matchCoordinationService.getCurrentSessionId();
 
@@ -80,7 +88,6 @@ export class GameCanvasComponent implements AfterViewInit, OnDestroy {
         throw new Error('Missing matchId or sessionId');
       }
 
-      this.setupGameListeners();
 
       await this.gameHubService.joinMatch(matchId, sessionId);
 
@@ -341,7 +348,7 @@ export class GameCanvasComponent implements AfterViewInit, OnDestroy {
     return false;
   }
 
-  private syncLocalPlayerToGameStore(): void {
+  private async syncLocalPlayerToGameStore(): Promise<void> {
     if (!this.sessionId) return;
 
     const localPlayerState = {
@@ -359,6 +366,7 @@ export class GameCanvasComponent implements AfterViewInit, OnDestroy {
 
     console.log('Syncing local player to GameStore:', localPlayerState);
     this.gameStore.updatePlayer(localPlayerState);
+    await this.playerSyncService.syncPlayerState()
   }
 
   private render(): void {
@@ -371,6 +379,7 @@ export class GameCanvasComponent implements AfterViewInit, OnDestroy {
     this.renderingService.drawBullets(this.ctx, this.gameStateService.bullets);
     
     const allPlayers = this.gameStore.players();
+    // console.log("Players to render: ", allPlayers)
     this.renderingService.drawAllPlayers(this.ctx, allPlayers, this.sessionId!);
   }
 

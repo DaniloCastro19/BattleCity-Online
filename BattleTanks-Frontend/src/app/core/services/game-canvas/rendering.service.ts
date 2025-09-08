@@ -15,7 +15,6 @@ export class RenderingService {
   }
 
   drawObstacles(ctx: CanvasRenderingContext2D, obstacles: { x: number; y: number; width: number; height: number }[]): void {
-    console.log('Drawing obstacles:', obstacles);
     ctx.fillStyle = '#d3cdc9ff';
     obstacles.forEach(obs => {
         ctx.fillRect(obs.x, obs.y, obs.width, obs.height);

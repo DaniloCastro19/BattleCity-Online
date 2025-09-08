@@ -1,7 +1,6 @@
 import { signalStore, withState, withComputed, withMethods, patchState } from '@ngrx/signals';
 import { Player, PlayerDirection, PlayerPosition, PlayerStatus } from '../../models/player.model';
 import { computed } from '@angular/core';
-import { toObservable } from '@angular/core/rxjs-interop';
 
 interface PlayerState {
   player: Player;
@@ -9,14 +8,14 @@ interface PlayerState {
 
 export const initialPlayerState: PlayerState = {
   player: {
-      sessionId: '',
-      username: 'Guest',
-      position: { x: 400, y: 300 },
-      direction: 'up',
-      status: 'Alive',
-      hearts: 5,
-      score: 0,
-      ammo: 20,
+    sessionId: '',
+    username: 'Guest',
+    position: { x: 400, y: 300 },
+    direction: 'up',
+    status: 'Alive',
+    hearts: 5,
+    score: 0,
+    ammo: 20,
   }
 };
 
@@ -33,13 +32,6 @@ export const PlayerStore = signalStore(
     ammo: computed(() => player().ammo),
     currentPlayer: computed(() => player()),
 
-    position$: computed(() => toObservable(computed(() => player().position))),
-    direction$: computed(() => toObservable(computed(() => player().direction))),
-    hearts$: computed(() => toObservable(computed(() => player().hearts))),
-    score$: computed(() => toObservable(computed(() => player().score))),
-    ammo$: computed(() => toObservable(computed(() => player().ammo))),
-    status$: computed(() => toObservable(computed(() => player().status))),
-    player$: computed(() => toObservable(computed(() => player())))
   })),
   
   withMethods((store) => ({

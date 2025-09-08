@@ -46,6 +46,7 @@ export class GameHubService {
     
 
     this.hub.on('PlayerStateUpdated', (player: Player) => {
+      console.log('PlayerStateUpdated received:', player.sessionId, player.position);
       this.playerStateUpdated$.next(player);
     });
     
@@ -79,6 +80,7 @@ export class GameHubService {
     });
 
     this.hub.on('GameStateReceived', (players: Player[]) => {
+      console.log('GameStateReceived with players:', players.length);
       this.gameStateReceived$.next(players);
     });
 
